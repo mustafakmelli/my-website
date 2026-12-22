@@ -1,7 +1,7 @@
 ---
 title: 'Build landing page using Island Architecture'
 description: 'Delve into the innovative world of Island Architecture as we guide you step-by-step through the process of creating an effective and responsive landing page. Discover the principles and best practices of this modern design methodology, ensuring an optimized user experience and streamlined performance. Perfect for both beginners and seasoned developers looking to stay ahead in the ever-evolving landscape of web design.'
-heroImage: '/images/island-architecture.png'
+heroImage: '../../assets/covers/island-architecture.png'
 categories: ['Frontend']
 tags: ['Webdev', 'Architecture', 'Frontend', 'Astro']
 pubDate: '2023-10-24T21:51:52.477Z'

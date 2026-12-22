@@ -1,22 +1,100 @@
 ---
-import { type CollectionEntry, getCollection } from "astro:content";
-
-import BlogPost from "@layouts/BlogPost.astro";
-import Code from "@components/mdx/Code.astro";
+import { getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Cover from '../../components/Cover.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import PageTitle from '../../components/PageTitle.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, postUrl, readingMinutes, slugify, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-    props: post,
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
   }));
 }
-type Props = CollectionEntry<"blog">;
 
-const post = Astro.props;
-const { Content } = await post.render();
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, heroImage, pubDate, updatedDate, categories, tags } = post.data;
+const { Content } = await render(post);
+const shareImage =
+  typeof heroImage === 'object' ? (await getImage({ src: heroImage, width: 1200, format: 'jpg' })).src : heroImage;
 ---
 
-<BlogPost {...post.data}>
-  <Content components={{ pre: Code }} />
-</BlogPost>
+<Base title={title} description={description} image={shareImage} type="article">
+  <PageTitle slot="band" title={title}>
+    <p class="mt-6 flex flex-wrap gap-x-5 gap-y-1">
+      <FormattedDate date={pubDate} />
+      {updatedDate && (
+        <span>
+          Updated <FormattedDate date={updatedDate} />
+        </span>
+      )}
+      <span>{readingMinutes(post)} min read</span>
+      {categories.map((category) => (
+        <a href={`/categories/${slugify(category)}/`} class="underline underline-offset-4">
+          {category}
+        </a>
+      ))}
+    </p>
+  </PageTitle>
+
+  <article class="shell py-12 sm:py-16">
+    <div class="mx-auto max-w-[46rem]">
+      <Cover post={post} widths={[480, 736, 1472]} sizes="(min-width: 800px) 736px, 100vw" eager />
+      <div class="prose prose-lg mt-10 max-w-none">
+        <Content />
+      </div>
+      <ul class="mt-12 flex flex-wrap gap-2" aria-label="Tags">
+        {tags.map((tag) => (
+          <li>
+            <a
+              href={`/tags/${slugify(tag)}/`}
+              class="border-line hover:border-ink flex min-h-11 items-center rounded-md border px-3.5 text-base"
+            >
+              {tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <nav aria-label="More posts" class="border-line mt-12 grid gap-8 border-t pt-8 sm:grid-cols-2">
+        {older && (
+          <a href={postUrl(older)} class="group">
+            <span class="text-soft text-base">Previous post</span>
+            <span class="mt-1 block font-semibold underline-offset-4 group-hover:underline">{older.data.title}</span>
+          </a>
+        )}
+        {newer && (
+          <a href={postUrl(newer)} class="group sm:col-start-2 sm:text-right">
+            <span class="text-soft text-base">Next post</span>
+            <span class="mt-1 block font-semibold underline-offset-4 group-hover:underline">{newer.data.title}</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<script>
+  import { copyText } from '../../lib/copy';
+
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    // The button sits outside the scrolling code, so it stays in place.
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.replaceWith(wrapper);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = 'Copy';
+    button.addEventListener('click', () => copyText(pre.textContent?.trim() ?? '', button));
+    wrapper.append(pre, button);
+  });
+</script>

@@ -2,7 +2,7 @@
 title: 'Container/Presentational Pattern'
 description: 'Dive into the Container/Presentational pattern, understanding its importance, benefits, and implementation in modern web applications.'
 pubDate: '2023-10-25T05:50:45.444Z'
-heroImage: '/images/container-presentational-pattern.png'
+heroImage: '../../assets/covers/container-presentational-pattern.png'
 categories: ['Design Patterns']
 tags: ['Presentational Pattern', 'React', 'Component Design', 'Frontend Architecture']
 ---

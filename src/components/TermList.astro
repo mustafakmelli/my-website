@@ -1,0 +1,22 @@
+---
+import type { Term } from '../lib/posts';
+
+interface Props {
+  terms: Term[];
+  base: string;
+}
+const { terms, base } = Astro.props;
+---
+
+<ul class="shell flex flex-wrap gap-2.5 py-14 sm:py-20">
+  {terms.map((term) => (
+    <li>
+      <a
+        href={`${base}${term.slug}/`}
+        class="border-line hover:border-ink flex min-h-11 items-center gap-2 rounded-md border px-4 font-medium"
+      >
+        {term.name} <span class="text-soft">{term.posts.length}</span>
+      </a>
+    </li>
+  ))}
+</ul>

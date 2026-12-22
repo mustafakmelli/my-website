@@ -2,7 +2,7 @@
 title: 'Compound Components Pattern in React'
 description: 'Delve into the Compound Components pattern in React, a paradigm that enhances component flexibility and encapsulation.'
 pubDate: '2023-10-25T21:30:28.431Z'
-heroImage: '/images/compound-pattern.png'
+heroImage: '../../assets/covers/compound-pattern.png'
 categories: ['Design Patterns']
 tags: ['Compound Components', 'ReactJS', 'Component Encapsulation', 'Modularity']
 ---

@@ -1,0 +1,90 @@
+---
+import { notes } from '../data/house';
+import PatternCard from './PatternCard.astro';
+
+const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(tools);
+---
+
+<section id="house" class="relative h-[960svh]" aria-label="A walk into a house in Damascus">
+  <div class="sticky top-0 h-svh overflow-hidden bg-[#f2b48c] dark:bg-[#5a4a78]">
+    <canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <button
+      type="button"
+      data-action="pause"
+      aria-label="Pause the animation"
+      class="group absolute right-5 bottom-5 z-10 grid size-11 place-items-center rounded-full bg-[#1f2440] text-white"
+    >
+      <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
+        <path class="group-data-paused:hidden" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+        <path class="hidden group-data-paused:block" d="M8 5l11 7-11 7z"></path>
+      </svg>
+    </button>
+    <button
+      type="button"
+      data-action="sound"
+      aria-label="Turn the sound on"
+      class="group absolute right-[4.6rem] bottom-5 z-10 grid size-11 place-items-center rounded-full bg-[#1f2440] text-white"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"></path>
+        <path class="hidden group-data-on:block" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"></path>
+        <path class="group-data-on:hidden" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="pointer-events-none absolute inset-0 text-[#1f2440]">
+    <div class="shell h-svh pt-24 lg:pt-[17vh] dark:text-white">
+      <h1 class="max-w-[11ch] lg:max-w-[8ch] text-[clamp(2.7rem,min(11vw,12.5vh),7.2rem)]">The good part is inside</h1>
+      <p class="mt-4 max-w-[34ch] text-[1.05rem] sm:text-xl">
+        Old houses in Damascus show the street a plain wall and a door. I'm Mustafa, a software engineer, and my work is
+        like that too.
+      </p>
+      <button
+        type="button"
+        data-action="enter"
+        class="pointer-events-auto mt-6 min-h-12 rounded-full bg-[#1f2440] px-6 text-lg font-semibold text-white dark:bg-[#ffd35c] dark:text-[#1f2440]"
+      >
+        Open the door
+      </button>
+    </div>
+    {notes.map(({ page, title, text, tools, action, game }) => (
+      <div
+        class="shell absolute inset-x-0 flex h-svh items-end pb-[4.6rem] lg:items-center lg:pb-0"
+        style={`top: ${page * 100}svh`}
+      >
+        <div class="note max-w-[24rem] bg-white p-5 max-sm:text-[15.5px] max-sm:leading-snug sm:p-8">
+          <h2 class="text-[clamp(1.7rem,3.2vw,2.8rem)]">{title}</h2>
+          <p class="mt-2 sm:mt-3">{text}</p>
+          <p class="mt-2 font-semibold text-[#1d6170] sm:mt-3">{listOf(tools)}</p>
+          {game && <PatternCard />}
+          {action && (
+            <button
+              type="button"
+              data-action={action.name}
+              class="pointer-events-auto mt-3 min-h-11 rounded-full bg-[#1f2440] px-5 font-semibold text-white hover:brightness-125"
+            >
+              {action.label}
+            </button>
+          )}
+          {action && <p data-said={action.name} role="status" class="mt-2 min-h-[2.8em] text-[15px] leading-snug"></p>}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { openHouse } from '../house/start';
+
+  const root = document.getElementById('house');
+  if (root) openHouse(root);
+</script>

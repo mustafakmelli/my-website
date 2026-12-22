@@ -1,7 +1,7 @@
 ---
-title: 'Composition desgin pattern'
+title: 'Composition design pattern'
 description: 'Explore the power of the Composition design pattern in ReactJS, a technique that promotes modular component architecture and enhances reusability.'
-heroImage: '/images/composition-desgin-pattern.png'
+heroImage: '../../assets/covers/composition-desgin-pattern.png'
 categories: ['Design Patterns']
 tags: ['Composition Pattern', 'ReactJS', 'Component Composition', 'Modularity']
 pubDate: '2023-10-25T21:43:53.410Z'

@@ -1,7 +1,7 @@
 ---
 title: 'Compute Services in AWS: EC2, EKS, and Lambda'
 description: 'Learn the differences and use cases of AWS compute services like EC2, EKS, and Lambda. This blog dives into Virtual Private Cloud (VPC), Elastic Compute Cloud (EC2), Elastic Kubernetes Service (EKS), and AWS Lambda, offering insight into choosing the right compute service for your application.'
-heroImage: '/images/aws-compute.webp'
+heroImage: '../../assets/covers/aws-compute.webp'
 categories: ['Cloud Computing']
 tags: ['AWS', 'Cloud Computing', 'VPC', 'EC2', 'EKS', 'Lambda']
 pubDate: '2024-11-13T17:24:08.129Z'

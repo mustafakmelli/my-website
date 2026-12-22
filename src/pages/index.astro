@@ -1,15 +1,47 @@
 ---
-import { getCollection } from "astro:content";
-import HomePagination from "@components/HomePagination.astro";
-import Base from "@layouts/Base.astro";
-import Posts from "@layouts/Posts.astro";
+import PostList from '../components/PostList.astro';
+import House from '../components/House.astro';
+import { experience } from '../data/resume';
+import { site, social } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
 
-const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const posts = (await getPosts()).slice(0, 3);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: 'Software Engineer',
+  worksFor: { '@type': 'Organization', name: 'SEEK' },
+  url: Astro.site,
+  sameAs: social.map((item) => item.url),
+};
 ---
 
-<Base>
-  <Posts posts={posts} />
-  <HomePagination />
+<Base type="profile" overlay>
+  <House />
+
+  <section class="shell py-20 sm:py-28">
+    <h2 class="section-title">Where I've worked</h2>
+    <ol class="border-line mt-8 border-t">
+      {experience.map((job) => (
+        <li class="reveal border-line grid items-baseline gap-x-8 border-b py-5 grid-cols-[minmax(0,1fr)_auto]">
+          <h3 class="font-display text-[2rem] leading-none font-bold sm:text-[2.4rem]">{job.company}</h3>
+          <p class="text-soft">{job.dates}</p>
+        </li>
+      ))}
+    </ol>
+    <a href="/about/" class="inline-link mt-6 inline-block font-semibold">
+      More about me
+    </a>
+  </section>
+
+  <section class="shell pb-20 sm:pb-28">
+    <h2 class="section-title mb-8">Latest writing</h2>
+    <PostList posts={posts} />
+    <a href="/blog/" class="inline-link mt-6 inline-block font-semibold">
+      All posts
+    </a>
+  </section>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
 </Base>

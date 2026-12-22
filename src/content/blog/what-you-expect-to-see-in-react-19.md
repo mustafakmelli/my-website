@@ -1,7 +1,7 @@
 ---
 title: 'What You Can Expect to See in React 19'
 description: 'Dive into the new features of React 19 with detailed examples and practical insights. This post covers the introduction of Actions, optimistic UI updates, and new hooks that simplify form handling and resource management. Perfect for developers looking to leverage these advancements in their next React projects.'
-heroImage: '/images/react-19.png'
+heroImage: '../../assets/covers/react-19.png'
 categories: ['Frontend', 'Web Dev']
 tags: ['Webdev', 'React', 'React 19', 'Frontend Development']
 pubDate: '2024-04-28T03:33:34.059Z'

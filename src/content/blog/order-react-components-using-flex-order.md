@@ -2,7 +2,7 @@
 title: 'Order React components using flex order'
 description: 'Discover how to effectively utilize the CSS Flexbox order property within React components to control their visual sequence. This guide will walk you through the nuances of reordering React components on-the-fly, ensuring a responsive and intuitive layout without altering the underlying DOM structure.'
 pubDate: '2023-10-24T21:29:20.007Z'
-heroImage: '/images/order-components.png'
+heroImage: '../../assets/covers/order-components.png'
 categories: ['Frontend']
 tags: ['React', 'CSS', 'flexbox']
 ---

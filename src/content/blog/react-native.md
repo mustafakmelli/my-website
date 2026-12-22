@@ -1,13 +1,11 @@
 ---
 title: 'Transitioning from React.js to React Native'
 description: 'This in-depth guide is designed for React.js developers who are interested in exploring mobile app development with React Native. Learn about the similarities, differences, and best practices, and see practical examples to help you get started.'
-heroImage: '/images/react-native.webp'
+heroImage: '../../assets/covers/react-native.webp'
 categories: ['Mobile Development', 'Frontend']
 tags: ['React Native', 'React.js', 'Mobile Development', 'Frontend']
 pubDate: '2024-08-13T15:46:22.382Z'
 ---
-
-# Transitioning from React.js to React Native
 
 As a React.js developer, you already have a powerful toolkit for building user interfaces. After working with React.js for a while, I decided to explore React Native to expand my skillset into mobile development, and I’m excited to share what I’ve learned so far.
 

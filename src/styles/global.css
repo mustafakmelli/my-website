@@ -1,76 +1,225 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/shantell-sans/full.css';
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #1f2440;
+  --soft: #55615f;
+  --line: #d3dedb;
+  --band: #f2b48c;
+  --band-ink: #1f2440;
+  --link: #1d6170;
+  --basalt: #3a3d55;
+  --stone: #fffdf8;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: #171a36;
+  --ink: #f3f1ea;
+  --soft: #b5b5d6;
+  --line: #3a3c66;
+  --band: #4c3d69;
+  --band-ink: #ffffff;
+  --link: #7ad9cd;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
+  --color-link: var(--link);
+  --color-sun: #ffd35c;
+  --color-coal: #1f2440;
+  --font-sans: 'Instrument Sans Variable', 'Segoe UI', sans-serif;
+  --font-display: 'Shantell Sans Variable', 'Comic Sans MS', sans-serif;
+}
+
+@view-transition {
+  navigation: auto;
+}
 
 @layer base {
-  .prose code {
-    @apply text-base;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+  }
+  body {
+    @apply bg-paper font-sans text-[16.5px] leading-relaxed text-ink antialiased;
   }
   h1,
   h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply text-zinc-800 dark:text-zinc-200 !important;
+  h3 {
+    text-wrap: balance;
   }
-  p,
-  li,
-  strong,
-  blockquote,
-  table * {
-    @apply text-zinc-700 dark:text-zinc-300;
+  h1,
+  h2 {
+    @apply font-display leading-[1.02] font-extrabold;
+    font-variation-settings:
+      'BNCE' 8,
+      'INFM' 40;
   }
-  kbd {
-    @apply bg-white text-zinc-700;
+  h3 {
+    @apply leading-snug font-semibold;
   }
-  mark {
-    @apply bg-yellow-300;
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
   }
 }
 
-.video-wrapper {
-  aspect-ratio: 16 / 9;
-}
-
-.video-wrapper iframe {
+@utility shell {
   width: 100%;
-  height: 100%;
+  max-width: 77rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
 }
 
-input#nav-toggle:checked ~ label#show-button {
-  @apply hidden;
+@utility section-title {
+  @apply text-[clamp(2.1rem,4vw,3.3rem)];
 }
 
-input#nav-toggle:checked ~ label#hide-button {
-  @apply flex md:hidden;
+@utility inline-link {
+  @apply text-link decoration-1 underline-offset-4 hover:underline;
 }
 
-input#nav-toggle:checked ~ #nav-menu {
-  @apply block md:flex;
+/* Ablaq, the striped stone of Damascus */
+@utility ablaq {
+  background: repeating-linear-gradient(90deg, var(--basalt) 0 18px, var(--stone) 18px 36px);
 }
 
-.sun {
-  @apply stroke-zinc-500 transition-all;
+/* A scrap of paper, cut by hand */
+.note {
+  clip-path: polygon(1% 1.5%, 48% 0, 99% 1%, 100% 52%, 98.8% 99%, 40% 100%, 0.6% 98.6%, 0 47%);
+  rotate: -1.2deg;
 }
-.moon {
-  @apply stroke-transparent transition-all;
+
+/* A phone on its side is too short for the drawing, so the notes follow each other as plain text. */
+@media (max-height: 519px) {
+  #house,
+  #house > :last-child,
+  #house > :last-child > * {
+    position: static;
+    height: auto;
+  }
+  #house > :first-child,
+  #house [data-action],
+  #house .pattern {
+    display: none;
+  }
+  #house > :last-child {
+    background: var(--band);
+    padding-block: 5rem 1.5rem;
+  }
+  #house > :last-child > * {
+    padding-block: 0 1.5rem;
+  }
 }
-.dark .sun {
-  @apply stroke-transparent;
+
+/* Text that moves with the scroll. Browsers without support simply show it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
 }
-.dark .moon {
-  @apply stroke-zinc-400;
+@keyframes reveal {
+  from {
+    opacity: 0.15;
+    transform: translateX(-2.5rem);
+  }
 }
-#themeToggle:hover .sun {
-  @apply stroke-zinc-800;
+
+/* Blog post body */
+.prose {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-lead: var(--soft);
+  --tw-prose-links: var(--link);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--soft);
+  --tw-prose-bullets: var(--soft);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--band);
+  --tw-prose-captions: var(--soft);
+  --tw-prose-code: var(--ink);
+  --tw-prose-pre-code: #e6ece9;
+  --tw-prose-pre-bg: #152b30;
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
 }
-#themeToggle:hover .moon {
-  @apply stroke-transparent;
+.prose :where(code):not(pre code) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.dark #themeToggle:hover .sun {
-  @apply stroke-transparent;
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none !important;
 }
-.dark #themeToggle:hover .moon {
-  @apply stroke-zinc-200;
+.prose a {
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  position: relative;
+  background: #152b30 !important;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+}
+.dark .prose pre {
+  border-color: var(--line);
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+.prose iframe,
+.prose video {
+  max-width: 100%;
+  border-radius: 6px;
+}
+.code-block {
+  position: relative;
+}
+.copy-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  border-radius: 4px;
+  background: #2c4a4e;
+  color: #ffffff;
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
 }

@@ -2,7 +2,7 @@
 title: 'Managing Monorepos with Lerna v7'
 description: 'Discover the power and nuances of Lerna v7 for managing monorepos, streamlining workflows, and boosting development efficiency.'
 pubDate: '2023-10-25T05:31:43.654Z'
-heroImage: '/images/htb8pvkxqtzc62ohlgv6.jpg'
+heroImage: '../../assets/covers/htb8pvkxqtzc62ohlgv6.jpg'
 categories: ['Monorepo Management']
 tags: ['Lerna', 'Monorepos', 'Version Control', 'Software Tooling']
 ---
@@ -12,7 +12,6 @@ Hello! Today, we're diving into the world of monorepos and how to manage them us
 ## What is a Monorepo?
 
 A monorepo (monolithic repository) is a software development strategy where code for many projects is stored in a single repository. This approach can simplify dependency management, streamline code sharing, and improve collaboration.
-
 
 ## Why Lerna?
 

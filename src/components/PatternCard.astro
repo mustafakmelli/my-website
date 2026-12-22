@@ -1,0 +1,76 @@
+---
+import { SIZE } from '../house/loom';
+
+const cells = Array.from({ length: SIZE * SIZE }, (_, i) => ({ row: Math.floor(i / SIZE), column: i % SIZE }));
+const middle = Math.floor(SIZE / 2);
+---
+
+<div class="pattern pointer-events-auto mt-3">
+  <div class="flex gap-3.5">
+    <div
+      role="group"
+      aria-label="Pattern card. Each mark is repeated on the other side."
+      class="grid shrink-0 grid-cols-7 border-2 border-[#1f2440]"
+    >
+      {cells.map(({ row, column }) => (
+        <button
+          type="button"
+          data-hole
+          aria-pressed="false"
+          aria-label={`Row ${row + 1}, column ${column + 1}`}
+          aria-hidden={column > middle ? 'true' : undefined}
+          tabindex={column > middle ? -1 : undefined}
+          class="hole grid size-[1.55rem] sm:size-[1.75rem] place-items-center"
+        ></button>
+      ))}
+    </div>
+    <div class="flex flex-col items-start gap-2">
+      <svg data-wanted viewBox={`0 0 ${SIZE} ${SIZE}`} class="w-[4.4rem] self-center bg-[#2f7f86]" aria-hidden="true">
+        {cells.map(({ row, column }) => (
+          <rect x={column} y={row} width="1.02" height="1.02" fill="#ffd35c"></rect>
+        ))}
+      </svg>
+      <p data-order class="sr-only"></p>
+      <button
+        type="button"
+        data-action="weave"
+        class="mt-auto min-h-11 w-full rounded-full bg-[#1f2440] px-4 font-semibold text-white hover:brightness-125"
+      >
+        Weave
+      </button>
+      <button
+        type="button"
+        data-action="guess"
+        aria-label="Weave without a card"
+        class="min-h-11 w-full rounded-full border-2 border-[#1f2440] px-3 font-semibold whitespace-nowrap hover:bg-[#ffeebb]"
+      >
+        No card
+      </button>
+    </div>
+  </div>
+  <p data-said="weave" role="status" class="mt-2 min-h-[2.8em] text-[15px] leading-snug"></p>
+</div>
+
+<style>
+  .hole {
+    border: 1px solid #d3dedb;
+  }
+  .hole::before {
+    content: '';
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: #1f2440;
+    scale: 0;
+    transition: scale 0.15s;
+  }
+  .hole:hover {
+    background: #ffeebb;
+  }
+  .hole[aria-pressed='true']::before {
+    scale: 1;
+  }
+  .hole[data-wrong] {
+    background: #ffd2c4;
+  }
+</style>
