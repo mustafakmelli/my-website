@@ -1,23 +1,22 @@
-/** Every sound of the house, made from noise and vibrating strings while the page runs. There are no recordings. */
+/** Every sound of the house, made from noise and simple tones while the page runs. There is no music, and there are no recordings. */
 export type Mood = {
   /** How open the street door is. A closed door lets only the low sounds through. */
   open: number;
   water: number;
   birds: number;
   wind: number;
-  music: number;
   pigeons: number;
 };
 
 const SCENES: readonly (readonly [page: number, mood: Mood])[] = [
-  [0, { open: 0, water: 0.7, birds: 0.8, wind: 0.35, music: 1, pigeons: 0 }],
-  [0.7, { open: 1, water: 0.5, birds: 0.8, wind: 0.2, music: 0.9, pigeons: 0 }],
-  [2, { open: 1, water: 0.7, birds: 1, wind: 0.1, music: 0.8, pigeons: 0 }],
-  [3, { open: 1, water: 1, birds: 0.7, wind: 0.1, music: 0.7, pigeons: 0 }],
-  [4.4, { open: 1, water: 0.14, birds: 0.1, wind: 0, music: 0.45, pigeons: 0 }],
-  [5.7, { open: 1, water: 0.28, birds: 0.35, wind: 0, music: 1, pigeons: 0 }],
-  [7, { open: 1, water: 0.12, birds: 0.15, wind: 0, music: 0.5, pigeons: 0 }],
-  [8.6, { open: 1, water: 0, birds: 0.15, wind: 1, music: 0.4, pigeons: 1 }],
+  [0, { open: 0, water: 0.7, birds: 0.8, wind: 0.35, pigeons: 0 }],
+  [0.7, { open: 1, water: 0.5, birds: 0.8, wind: 0.2, pigeons: 0 }],
+  [2, { open: 1, water: 0.7, birds: 1, wind: 0.1, pigeons: 0 }],
+  [3, { open: 1, water: 1, birds: 0.7, wind: 0.1, pigeons: 0 }],
+  [4.4, { open: 1, water: 0.14, birds: 0.1, wind: 0, pigeons: 0 }],
+  [5.7, { open: 1, water: 0.28, birds: 0.35, wind: 0, pigeons: 0 }],
+  [7, { open: 1, water: 0.12, birds: 0.15, wind: 0, pigeons: 0 }],
+  [8.6, { open: 1, water: 0, birds: 0.15, wind: 1, pigeons: 1 }],
 ];
 
 /** What can be heard at a point of the walk. */
@@ -33,77 +32,20 @@ export const moodAt = (page: number): Mood => {
     water: mix('water'),
     birds: mix('birds'),
     wind: mix('wind'),
-    music: mix('music'),
     pigeons: mix('pigeons'),
   };
 };
-
-/** Bayati, a scale of Arabic music. Its second note lies between two piano keys. In hundredths of a half step. */
-const BAYATI = [0, 150, 300, 500, 700, 800, 1000, 1200];
-const ROOT = 146.8;
-const BEAT = 0.56;
-/** Short phrases for the oud: which note of the scale, and for how many beats. */
-const PHRASES: readonly (readonly (readonly [note: number, beats: number])[])[] = [
-  [
-    [0, 1],
-    [1, 0.5],
-    [2, 0.5],
-    [3, 1.5],
-    [2, 0.5],
-    [1, 1],
-    [0, 2],
-  ],
-  [
-    [3, 0.5],
-    [4, 0.5],
-    [3, 0.5],
-    [2, 0.5],
-    [1, 1],
-    [2, 0.5],
-    [1, 0.5],
-    [0, 2],
-  ],
-  [
-    [4, 1],
-    [5, 0.5],
-    [4, 0.5],
-    [3, 1],
-    [2, 0.5],
-    [3, 0.5],
-    [4, 2],
-  ],
-  [
-    [7, 1],
-    [6, 0.5],
-    [5, 0.5],
-    [4, 1],
-    [3, 0.5],
-    [2, 0.5],
-    [3, 2],
-  ],
-  [
-    [2, 0.5],
-    [3, 0.5],
-    [2, 0.5],
-    [1, 0.5],
-    [0, 1],
-    [1, 0.5],
-    [0, 2.5],
-  ],
-];
 
 export class Sound {
   readonly context: BaseAudioContext;
   private readonly random: () => number;
   private readonly noise: AudioBuffer;
-  private readonly strings = new Map<number, AudioBuffer>();
   private readonly output: GainNode;
   /** Sounds from inside pass the street door first. */
   private readonly door: BiquadFilterNode;
   private readonly room: GainNode;
-  private readonly levels: Record<'water' | 'wind' | 'music', GainNode>;
-  private next = { note: 0.6, bird: 1.5, coo: 1, drip: 0 };
-  private phrase: (readonly [number, number])[] = [];
+  private readonly levels: Record<'water' | 'wind', GainNode>;
+  private next = { bird: 1.5, coo: 1, drip: 0 };
 
   constructor(context: BaseAudioContext, random: () => number = Math.random) {
     this.context = context;
@@ -126,7 +68,6 @@ export class Sound {
     this.levels = {
       water: this.gain(0, this.door),
       wind: this.gain(0, this.output),
-      music: this.gain(0, this.room),
     };
     // Falling water is a low splash with a bright hiss on top
     this.loop(this.filter('bandpass', 760, 0.6, this.gain(0.13, this.levels.water)));
@@ -205,64 +146,15 @@ export class Sound {
     source.start(at, this.random() * 2, seconds + 0.2);
   }
 
-  /** A plucked string: a burst of noise that runs around a loop and loses its sharp edges on the way. */
-  private string(frequency: number) {
-    const key = Math.round(frequency * 10);
-    const made = this.strings.get(key);
-    if (made) return made;
-    const rate = this.context.sampleRate;
-    const size = Math.round(rate / frequency);
-    const loop = Float32Array.from({ length: size }, () => this.random() * 2 - 1);
-    // A soft plectrum
-    for (let pass = 0; pass < 3; pass++) for (let i = 1; i < size; i++) loop[i] = (loop[i] + loop[i - 1]) / 2;
-    let i = 0;
-    const buffer = this.buffer(2.4, () => {
-      const value = loop[i];
-      loop[i] = (value + loop[(i + 1) % size]) * 0.4985;
-      i = (i + 1) % size;
-      return value;
-    });
-    this.strings.set(key, buffer);
-    return buffer;
-  }
-
-  /** The oud has its strings in pairs, and the two are never tuned exactly alike. */
-  private pluck(at: number, cents: number, loud: number) {
-    const frequency = ROOT * 2 ** (cents / 1200);
-    const size = Math.round(this.context.sampleRate / frequency);
-    for (const apart of [-3, 4]) {
-      const source = this.context.createBufferSource();
-      source.buffer = this.string(frequency);
-      source.playbackRate.value = ((frequency * size) / this.context.sampleRate) * 2 ** (apart / 1200);
-      const body = this.filter('lowpass', 2300, 0.4, this.gain(loud, this.levels.music));
-      source.connect(body);
-      source.start(at + (apart > 0 ? 0.012 : 0));
-    }
-  }
-
   /** Moves the background forward to a moment in time. Call it often. */
   advance(at: number, mood: Mood) {
     const { levels, next } = this;
     this.door.frequency.setTargetAtTime(380 * 45 ** mood.open, at, 0.15);
     levels.water.gain.setTargetAtTime(mood.water, at, 0.2);
     levels.wind.gain.setTargetAtTime(mood.wind * 0.5, at, 0.3);
-    levels.music.gain.setTargetAtTime(mood.music, at, 0.4);
     // After a pause, do not play everything that was missed
-    for (const key of ['note', 'bird', 'coo', 'drip'] as const) if (next[key] < at - 1) next[key] = at + 0.2;
+    for (const key of ['bird', 'coo', 'drip'] as const) if (next[key] < at - 1) next[key] = at + 0.2;
     const soon = at + 0.15;
-    while (next.note < soon) {
-      if (!this.phrase.length) {
-        this.phrase = [...PHRASES[Math.floor(this.random() * PHRASES.length)]];
-        this.pluck(next.note, -1200, 0.3);
-      }
-      const [note, beats] = this.phrase.shift()!;
-      this.pluck(next.note, BAYATI[note], 0.34 + this.random() * 0.1);
-      // Long notes tremble, as the player strikes them again and again
-      if (beats >= 2 && this.random() > 0.4)
-        for (let i = 1; i < 6; i++) this.pluck(next.note + i * 0.11, BAYATI[note], 0.2 - i * 0.022);
-      next.note += beats * BEAT * (0.96 + this.random() * 0.08);
-      if (!this.phrase.length) next.note += 1.5 + this.random() * 3;
-    }
     while (next.drip < soon) {
       const pitch = 420 + this.random() * 900;
       if (mood.water > 0.05) this.tone(next.drip, pitch, pitch * 1.7, 0.05 + this.random() * 0.05, 0.03, levels.water);
@@ -340,9 +232,12 @@ export class Sound {
     this.hit(at + 0.085, 1200, 3, 0.03, 0.35, this.room);
   }
 
-  /** Four rising notes for a finished cloth. */
+  /** Two firm knocks of the beater for a finished cloth. */
   finished(at: number) {
-    [0, 300, 700, 1200].forEach((cents, i) => this.pluck(at + i * 0.13, cents, 0.32));
+    for (const late of [0, 0.2]) {
+      this.hit(at + late, 210, 2.5, 0.1, 1.9, this.room);
+      this.hit(at + late, 1200, 3, 0.04, 0.5, this.room);
+    }
   }
 
   clap(at: number) {

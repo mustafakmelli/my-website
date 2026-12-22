@@ -29,7 +29,7 @@ export const notes = [
   {
     page: 7,
     title: 'Pattern first',
-    text: 'Damask cloth is named after Damascus, and its pattern comes before the weaving. I build with AI the same way: first the spec, then the code. I spoke about it at the Syria Tech Meetup.',
+    text: 'Damask cloth is named after Damascus, and its pattern comes before the weaving. I build with AI the same way: first the spec, then the code.',
     tools: ['Spec-driven development'],
     game: true,
   },
