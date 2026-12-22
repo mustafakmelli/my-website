@@ -1,7 +1,7 @@
 import { cat } from './cat';
 import type { Flock } from './flock';
-import { curve, dice, type Pen, type Point } from './pen';
-import { box, crate, DEEP, facing, floor, leaf, night, type Palette, ring, WIDE } from './shapes';
+import { blend, curve, dice, type Pen, type Point, thin } from './pen';
+import { box, crate, DEEP, facing, floor, night, type Palette, plant, ring, shadow, WIDE } from './shapes';
 
 const random = dice(2024);
 /** The houses beyond the roof, furthest first. */
@@ -18,41 +18,68 @@ const houses = Array.from({ length: 13 }, (_, row) => {
   return found;
 }).flat();
 
-const mix = (from: string, to: string, part: number) => {
-  const read = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-  const [a, b] = [read(from), read(to)];
-  return `rgb(${a.map((value, i) => Math.round(value + (b[i] - value) * part)).join(' ')})`;
-};
+const EYE: Point = [0, 9.3, -10.2];
 
 /** The city from above. `dusk` goes from 0 in the courtyard to 1 on the roof. */
 export const roof = (pen: Pen, colors: Palette, time: number, look: number, dusk: number) => {
-  const { context } = pen;
-  const { width, height } = context.canvas;
   const dark = colors === night;
-  const horizon = pen.spot([0, pen.camera.at[1], -400])?.y ?? height / 2;
-  const sky = context.createLinearGradient(0, horizon - height * 0.75, 0, horizon);
-  sky.addColorStop(0, dark ? colors.sky : mix(colors.sky, '#6d6bb0', dusk));
-  sky.addColorStop(0.55, dark ? '#2b2a5c' : mix(colors.sky, '#f08a86', dusk));
-  sky.addColorStop(1, dark ? '#5a3f72' : mix(colors.sky, '#ffd08a', dusk));
-  context.fillStyle = sky;
-  context.fillRect(0, 0, width, height);
+  // The sky, from the horizon up
+  const sky = facing(-420);
+  const steps = (dark ? ['#7a4a78', '#3b2f66', '#1b2048'] : ['#ffd08a', '#f08a86', '#6d6bb0']).map((color) =>
+    dark ? color : blend(colors.sky, color, dusk)
+  );
+  [-60, 90, 330].forEach((low, i) => {
+    const high = [90, 330, 900][i];
+    const [a, b] = [steps[Math.max(0, i - (i === 0 ? 0 : 0))], steps[Math.min(2, i + 1)]];
+    pen.wash(sky(box(-900, low, 900, high)), [a, a, b, b], 0);
+  });
   if (dark)
-    for (let i = 0; i < 70; i++) {
-      const [x, y] = [((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000];
-      const size = (1 + (i % 3)) * (height / 1100) * (0.8 + 0.4 * Math.sin(time * 1.5 + i));
-      context.fillStyle = colors.jasmine;
-      context.fillRect(x * width, y * horizon * 0.8, size, size);
+    for (let i = 0; i < 80; i++) {
+      const [u, v] = [(((i * 7919) % 1000) / 1000 - 0.5) * 760, 70 + ((i * 104729) % 1000) / 2.6];
+      pen.glow([u, v, -410], (1.6 + (i % 3)) * (1 + 0.4 * Math.sin(time * 1.5 + i)), '#ffffff');
     }
   else {
-    const sun = pen.spot([-52, 21, -300]);
-    if (sun) {
-      context.fillStyle = '#fff1c4';
-      context.beginPath();
-      context.arc(sun.x, sun.y, sun.scale * 13, 0, 7);
-      context.fill();
-    }
+    pen.glow([-52, 34, -300], 95, thin('#fff1c4', 0.75 * dusk));
+    pen.wash(facing(-300)(ring(-52, 34, 11, 30)), '#fff6da', 0);
   }
+  // Long thin clouds
+  for (let i = 0; i < 6; i++) {
+    const u = ((i * 137 + time * 1.6) % 700) - 350;
+    const v = 88 + ((i * 53) % 90);
+    pen.wash(
+      facing(-390)(ring(u, v, 46 + ((i * 29) % 40), 18, 0.07)),
+      thin(dark ? '#8a6aa8' : '#ffe3c8', 0.4 * dusk),
+      0
+    );
+  }
+  pen.once('city', colors, EYE, () => city(pen, colors));
+  pen.once('terrace', colors, EYE, () => terrace(pen, colors));
+  washing(pen, colors, time);
+  // Bulbs on a string over the roof
+  for (const [x, y] of BULBS) {
+    pen.glow([x, y - 0.08, DEEP - 5.2], 0.5, thin(colors.lamp, 0.55 + 0.08 * Math.sin(time * 3 + x)));
+    pen.wash(facing(DEEP - 5.2)(ring(x, y - 0.08, 0.055, 9, 1.2)), '#fff6da', 0);
+  }
+  pen.once('pots', colors, EYE, () => {
+    plant(pen, colors, [-1.7, 6.4, DEEP - 3.6], 1, colors.lamp, colors.red);
+    plant(pen, colors, [-1.05, 6.4, DEEP - 3.5], 0.8, colors.door, colors.pink);
+    plant(pen, colors, [1.55, 6.4, DEEP - 3.7], 1.1, colors.copper, colors.lime);
+  });
+  cat(pen, colors, time + 3, look, [0.35, 6.4, DEEP - 3.5]);
+};
 
+const string = curve([
+  [-4, 9.1],
+  [-1.6, 8.62],
+  [0.6, 8.9],
+  [2.8, 8.55],
+  [5.2, 9.1],
+]);
+const BULBS = string.filter((_, i) => i % 2 === 1);
+
+const city = (pen: Pen, colors: Palette) => {
+  const dark = colors === night;
+  const dusk = 1;
   // Mount Qasioun, with the lights of the houses that climb it
   const ridge = curve([
     [-260, 18],
@@ -66,7 +93,7 @@ export const roof = (pen: Pen, colors: Palette, time: number, look: number, dusk
     [260, 22],
   ]);
   const mountain = facing(-230);
-  pen.wash(mountain([[-260, -20], ...ridge, [260, -20]]), dark ? '#2c2852' : mix(colors.shade, '#a2688f', dusk), 0);
+  pen.wash(mountain([[-260, -20], ...ridge, [260, -20]]), dark ? '#2c2852' : '#a2688f', 0);
   pen.line(mountain(ridge), 1.1);
   for (let i = 0; i < 26; i++) {
     const u = -190 + i * 15.5;
@@ -85,9 +112,6 @@ export const roof = (pen: Pen, colors: Palette, time: number, look: number, dusk
 
   const paints = [colors.plaster, colors.lime, colors.apricot, colors.plasterDark, colors.floorDark];
   for (const { x, z, wide, top, seed } of houses) {
-    const start = pen.spot([x, top, z]);
-    const end = pen.spot([x + wide, top, z]);
-    if (!start || !end || end.x < 0 || start.x > width) continue;
     const near = z > -62;
     const deep = z - 5;
     pen.wash(floor(box(x, deep, x + wide, z), top), colors.floor, 0);
@@ -133,6 +157,15 @@ export const roof = (pen: Pen, colors: Palette, time: number, look: number, dusk
       );
   }
 
+  // Evening haze between the city and the mountain
+  pen.wash(
+    facing(-62)(box(-120, -4, 120, 9)),
+    [thin(dark ? '#7a4a78' : '#ffc79a', 0.5), thin(dark ? '#7a4a78' : '#ffc79a', 0.5), thin(dark ? '#7a4a78' : '#ffc79a', 0), thin(dark ? '#7a4a78' : '#ffc79a', 0)], // prettier-ignore
+    0
+  );
+};
+
+const terrace = (pen: Pen, colors: Palette) => {
   // The roof the visitor stands on, and the tops of the walls around the courtyard
   for (const way of [-1, 1])
     pen.wash(
@@ -209,38 +242,41 @@ export const roof = (pen: Pen, colors: Palette, time: number, look: number, dusk
     ),
     0.7
   );
-  const wind = Math.sin(time * 1.6) * 0.06;
+  // The string for the bulbs
+  pen.line(facing(DEEP - 5.2)(string), 0.8);
+  for (const u of [-4, 5.2])
+    pen.line(
+      facing(DEEP - 5.2)([
+        [u, 6.4],
+        [u, 9.15],
+      ]),
+      1.6
+    );
+  // A rug and cushions to sit on
+  pen.shape(floor(box(-0.7, DEEP - 4.4, 1.2, DEEP - 3.1), 6.41), colors.red, 0.9);
+  pen.shape(floor(box(-0.58, DEEP - 4.28, 1.08, DEEP - 3.22), 6.415), colors.lamp, 0.5);
+  pen.shape(floor(box(-0.5, DEEP - 4.2, 1, DEEP - 3.3), 6.42), colors.plum, 0.5);
+  shadow(pen, colors, floor([[-14, DEEP - 6.4], [14, DEEP - 6.4], [14, DEEP - 5.4], [-14, DEEP - 5.4]], 6.405), 0.3); // prettier-ignore
+};
+
+/** Clothes on a line, moving in the wind. */
+const washing = (pen: Pen, colors: Palette, time: number) => {
+  const line = facing(DEEP - 4.6);
+  const wind = (i: number) => Math.sin(time * 1.6 + i * 0.7) * 0.08;
   [colors.lime, colors.orange, colors.door, colors.apricot].forEach((color, i) => {
     const u = -2.55 + i * 0.94;
     pen.shape(
       line([
         [u, 7.86],
         [u + 0.66, 7.82],
-        [u + 0.68 + wind, 7.02],
-        [u + 0.04 + wind * 1.4, 7],
+        [u + 0.68 + wind(i), 7.02],
+        [u + 0.36 + wind(i) * 1.3, 6.98 + wind(i) * 0.3],
+        [u + 0.04 + wind(i) * 1.4, 7],
       ]),
       color,
       0.8
     );
   });
-  for (const [x, size] of [
-    [-1.7, 1],
-    [-1.1, 0.75],
-  ]) {
-    const pot = facing(DEEP - 3.6, x, 6.4, size);
-    pen.shape(pot(box(-0.2, 0, 0.2, 0.42)), size === 1 ? colors.lamp : colors.door, 0.8);
-    for (let i = 0; i < 16; i++)
-      leaf(
-        pen,
-        pot,
-        ((i * 37) % 30) / 100 - 0.15,
-        0.45,
-        0.24,
-        0.5 + ((i * 53) % 21) / 10,
-        i % 3 ? colors.leaf : colors.leafLight
-      );
-  }
-  cat(pen, colors, time + 3, look, [0.35, 6.4, DEEP - 3.5]);
 };
 
 const resting = (pen: Pen, colors: Palette, [x, y, z]: Point) => {

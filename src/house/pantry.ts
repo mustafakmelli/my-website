@@ -1,6 +1,6 @@
 import { cat } from './cat';
-import { dice, type Pen, type Point } from './pen';
-import { box, DEEP, facing, floor, leaf, type Palette, side } from './shapes';
+import { dice, type Pen, type Point, thin } from './pen';
+import { box, crate, DEEP, facing, floor, leaf, type Palette, ring, shadow, side } from './shapes';
 
 type Fill = 'leaf' | 'leafLight' | 'orange' | 'lamp' | 'wood' | 'pink' | 'plum' | 'red';
 const kinds: readonly (readonly [name: string, fill: Fill])[] = [
@@ -13,10 +13,8 @@ const kinds: readonly (readonly [name: string, fill: Fill])[] = [
   ['walnuts', 'wood'],
   ['tomato paste', 'red'],
 ];
-const extra = { pink: '#e8578f', plum: '#6d3b74', red: '#cf3f32' };
-
 const random = dice(77);
-const BACK = DEEP - 3.3;
+const BACK = DEEP - 3.85;
 const LEVELS = [0.5, 1.08, 1.66, 2.24];
 
 /** Every jar has a fixed place on the shelves, so finding one is quick. */
@@ -31,7 +29,6 @@ export const jarMiddle = (index: number): Point => [jars[index].x, jars[index].y
 const jar = (pen: Pen, colors: Palette, index: number, out: number) => {
   const { x, y, tall, wide, fill } = jars[index];
   const at = facing(BACK + 0.36 + out * 0.55, x, y + 0.03 + Math.sin(out * Math.PI) * 0.14);
-  const color = fill in extra ? extra[fill as keyof typeof extra] : colors[fill as keyof Palette];
   const neck = wide * 0.72;
   pen.shape(
     at([
@@ -42,7 +39,7 @@ const jar = (pen: Pen, colors: Palette, index: number, out: number) => {
       [-neck, tall * 0.86],
       [-wide, tall * 0.72],
     ]),
-    color,
+    colors[fill],
     0.8
   );
   pen.shape(at(box(-neck - 0.02, tall * 0.86, neck + 0.02, tall)), index % 3 ? colors.lime : colors.door, 0.7);
@@ -65,13 +62,14 @@ const jar = (pen: Pen, colors: Palette, index: number, out: number) => {
   );
 };
 
-/** A cool room full of jars. `chosen` is the jar that was asked for, and `out` is how far it has come forward. */
-export const pantry = (pen: Pen, colors: Palette, time: number, look: number, chosen: number, out: number) => {
+const EYE: Point = [4, 1.75, DEEP];
+
+const room = (pen: Pen, colors: Palette) => {
   const back = facing(BACK);
   const [left, right] = [2.3, 5.75];
-  pen.wash(back(box(left, 0, right, 3.4)), colors.apricot, 0);
+  pen.wash(back(box(left, 0, right, 5)), colors.apricot, 0);
   for (const x of [left, right]) {
-    pen.shape(side(x)(box(BACK, 0, DEEP, 3.4)), colors.plasterDark, 0.8);
+    pen.shape(side(x)(box(BACK, 0, DEEP, 5)), colors.plasterDark, 0.8);
     for (let z = BACK + 0.2; z < DEEP; z += 0.34)
       pen.line(
         side(x)([
@@ -105,31 +103,75 @@ export const pantry = (pen: Pen, colors: Palette, time: number, look: number, ch
     for (let k = 0; k < 6; k++)
       leaf(pen, herbs, u, 2.92 - k * 0.012, 0.15, -1.57 + (k - 2.5) * 0.24, i % 2 ? colors.leaf : colors.leafLight);
   }
-  LEVELS.forEach((level, row) => {
+  for (const x of [left, right])
+    shadow(pen, colors, side(x)([[BACK, 0], [BACK, 5], [BACK + 1.4, 5], [BACK + 1.4, 0]]), 0.35); // prettier-ignore
+  shadow(pen, colors, back([[left, 5], [right, 5], [right, 2.2], [left, 2.2]]), 0.35); // prettier-ignore
+  // The sun comes in through the door
+  const [warm, gone] = [thin('#fff3be', 0.55), thin('#fff3be', 0)];
+  pen.wash(floor([[3.5, DEEP], [4.5, DEEP], [4.2, BACK + 0.6], [2.9, BACK + 0.6]], 0.004), [warm, warm, gone, gone], 0); // prettier-ignore
+  LEVELS.forEach((level) => {
     // The shelf throws a shadow on the wall below it
-    pen.wash(back(box(2.45, level - 0.16, 5.6, level)), colors.plasterDark, 0);
+    shadow(pen, colors, back([[2.45, level], [5.6, level], [5.6, level - 0.34], [2.45, level - 0.34]]), 0.42); // prettier-ignore
     pen.shape(floor(box(2.45, BACK, 5.6, BACK + 0.5), level), colors.wood, 0.7);
     pen.shape(facing(BACK + 0.5)(box(2.45, level - 0.06, 5.6, level + 0.01)), colors.wood, 0.9);
-    for (let i = row * 6; i < row * 6 + 6; i++) if (i !== chosen) jar(pen, colors, i, 0);
   });
-  cat(pen, colors, time + 2, look, [3.3, 0, BACK + 1.1]);
+};
+
+/** Sacks of rice and lentils, and a wooden box of apricots. */
+const sacks = (pen: Pen, colors: Palette) => {
+  for (const [x, z, size, inside] of [
+    [5.28, BACK + 1, 1, colors.lamp],
+    [4.72, BACK + 1.15, 0.8, colors.orange],
+  ] as const) {
+    const at = facing(z, x, 0, size);
+    pen.wash(floor(ring(x, z, 0.36 * size, 12, 0.6), 0.005), thin(colors.shadow, 0.3), 0);
+    pen.shape(
+      at([
+        [-0.27, 0],
+        [0.27, 0],
+        [0.32, 0.22],
+        [0.24, 0.5],
+        [-0.24, 0.5],
+        [-0.32, 0.22],
+      ]),
+      colors.floor,
+      1
+    );
+    pen.shape(floor(ring(x, z - 0.02, 0.27 * size, 12, 0.6), 0.5 * size), colors.floor, 1);
+    pen.wash(floor(ring(x, z - 0.02, 0.2 * size, 12, 0.6), 0.51 * size), inside, 0);
+    pen.line(
+      at([
+        [-0.1, 0.42],
+        [-0.14, 0.2],
+        [-0.1, 0.06],
+      ]),
+      0.6
+    );
+  }
+  crate(pen, [2.5, 0, BACK + 0.7], [3.05, 0.24, BACK + 1.15], colors.wood, colors.basalt, 0.9);
+  for (let i = 0; i < 10; i++)
+    pen.shape(
+      facing(BACK + 0.8 + Math.floor(i / 5) * 0.2)(ring(2.58 + (i % 5) * 0.1, 0.27, 0.06, 9)),
+      i % 3 ? colors.orange : colors.lamp,
+      0.6
+    );
+};
+
+/** Which jar was asked for, how far it has come forward, and where to put its name. */
+export type Wanted = { chosen: number; out: number; label: (spot: { x: number; y: number }, name: string) => void };
+
+/** A cool room full of jars. */
+export const pantry = (pen: Pen, colors: Palette, time: number, look: number, { chosen, out, label }: Wanted) => {
+  pen.once('pantry', colors, EYE, () => room(pen, colors));
+  jars.forEach((_, i) => {
+    if (i !== chosen) pen.once(`jar ${i}`, colors, EYE, () => jar(pen, colors, i, 0));
+  });
+  pen.once('sacks', colors, EYE, () => sacks(pen, colors));
+  cat(pen, colors, time + 2, look, [3.45, 0, BACK + 1.1]);
   if (chosen < 0) return;
+  const { x, y, tall, name } = jars[chosen];
+  pen.glow([x, y + 0.2, BACK + 0.4 + out * 0.55], 0.75, thin(colors.lamp, out * 0.75));
   jar(pen, colors, chosen, out);
-  const spot = pen.spot([jars[chosen].x, jars[chosen].y + jars[chosen].tall + 0.13, BACK + 0.36 + out * 0.55]);
-  if (!spot || out < 0.7) return;
-  // Its name, on a paper tag
-  const { context } = pen;
-  const size = Math.max(spot.scale * 0.095, 15 * (devicePixelRatio || 1));
-  context.font = `700 ${size}px 'Shantell Sans Variable', sans-serif`;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  const half = context.measureText(jars[chosen].name).width / 2 + size * 0.6;
-  // Keep the whole tag on the screen
-  const x = Math.min(context.canvas.width - half - 8, Math.max(half + 8, spot.x));
-  context.fillStyle = colors.ink;
-  context.fillRect(x - half - 2, spot.y - size * 1.52, half * 2 + 4, size * 1.9 + 4);
-  context.fillStyle = '#ffffff';
-  context.fillRect(x - half, spot.y - size * 1.5, half * 2, size * 1.9);
-  context.fillStyle = '#1f2440';
-  context.fillText(jars[chosen].name, x, spot.y - size * 0.5);
+  const spot = pen.spot([x, y + tall + 0.1, BACK + 0.36 + out * 0.55]);
+  if (spot && out > 0.7) label(spot, name);
 };

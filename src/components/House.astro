@@ -1,13 +1,27 @@
 ---
 import { notes } from '../data/house';
+import { LONG, startOf, STAY } from '../house/walk';
 import PatternCard from './PatternCard.astro';
 
 const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(tools);
 ---
 
-<section id="house" class="relative h-[960svh]" aria-label="A walk into a house in Damascus">
+<section id="house" class="relative" style={`height: ${LONG * 100}svh`} aria-label="A walk into a house in Damascus">
   <div class="sticky top-0 h-svh overflow-hidden bg-[#f2b48c] dark:bg-[#5a4a78]">
     <canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <span
+      data-tag
+      hidden
+      aria-hidden="true"
+      class="font-display absolute top-0 left-0 border-2 border-[#1f2440] bg-white px-2.5 py-0.5 font-bold whitespace-nowrap text-[#1f2440]"
+    ></span>
+    <button
+      type="button"
+      data-action="next"
+      data-names={JSON.stringify(['', ...notes.map((note) => note.room)])}
+      hidden
+      class="absolute bottom-5 left-5 z-10 min-h-11 rounded-full bg-[#1f2440] px-5 font-semibold text-white sm:left-auto sm:right-[8.2rem]"
+    ></button>
     <button
       type="button"
       data-action="pause"
@@ -55,27 +69,34 @@ const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjuncti
       >
         Open the door
       </button>
-    </div>
-    {notes.map(({ page, title, text, tools, action, game }) => (
-      <div
-        class="shell absolute inset-x-0 flex h-svh items-end pb-[4.6rem] lg:items-center lg:pb-0"
-        style={`top: ${page * 100}svh`}
+      <a
+        href="#work"
+        class="pointer-events-auto ml-3 inline-flex min-h-12 items-center font-semibold underline underline-offset-4"
       >
-        <div class="note max-w-[24rem] bg-white p-5 max-sm:text-[15.5px] max-sm:leading-snug sm:p-8">
-          <h2 class="text-[clamp(1.7rem,3.2vw,2.8rem)]">{title}</h2>
-          <p class="mt-2 sm:mt-3">{text}</p>
-          <p class="mt-2 font-semibold text-[#1d6170] sm:mt-3">{listOf(tools)}</p>
-          {game && <PatternCard />}
-          {action && (
-            <button
-              type="button"
-              data-action={action.name}
-              class="pointer-events-auto mt-3 min-h-11 rounded-full bg-[#1f2440] px-5 font-semibold text-white hover:brightness-125"
-            >
-              {action.label}
-            </button>
-          )}
-          {action && <p data-said={action.name} role="status" class="mt-2 min-h-[2.8em] text-[15px] leading-snug"></p>}
+        Skip the walk
+      </a>
+    </div>
+    {notes.map(({ title, text, tools, action, game }, i) => (
+      <div class="absolute inset-x-0" style={`top: ${startOf(i + 1) * 100}svh; height: ${(1 + STAY) * 100}svh`}>
+        <div data-scene={i + 1} class="shell sticky top-0 flex h-svh items-end pb-[4.6rem] lg:items-center lg:pb-0">
+          <div class="note max-w-[24rem] bg-white p-5 max-sm:text-[15.5px] max-sm:leading-snug sm:p-8">
+            <h2 class="text-[clamp(1.7rem,3.2vw,2.8rem)]">{title}</h2>
+            <p class="mt-2 text-pretty sm:mt-3">{text}</p>
+            <p class="mt-2 font-semibold text-[#1d6170] sm:mt-3">{listOf(tools)}</p>
+            {game && <PatternCard />}
+            {action && (
+              <button
+                type="button"
+                data-action={action.name}
+                class="pointer-events-auto mt-3 min-h-11 rounded-full bg-[#1f2440] px-5 font-semibold text-white hover:brightness-125"
+              >
+                {action.label}
+              </button>
+            )}
+            {action && (
+              <p data-said={action.name} role="status" class="mt-2 min-h-[2.8em] text-[15px] leading-snug"></p>
+            )}
+          </div>
         </div>
       </div>
     ))}

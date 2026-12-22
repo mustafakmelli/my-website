@@ -5,34 +5,34 @@ export type Mood = {
   water: number;
   birds: number;
   wind: number;
-  pigeons: number;
 };
 
-const SCENES: readonly (readonly [page: number, mood: Mood])[] = [
-  [0, { open: 0, water: 0.7, birds: 0.8, wind: 0.35, pigeons: 0 }],
-  [0.7, { open: 1, water: 0.5, birds: 0.8, wind: 0.2, pigeons: 0 }],
-  [2, { open: 1, water: 0.7, birds: 1, wind: 0.1, pigeons: 0 }],
-  [3, { open: 1, water: 1, birds: 0.7, wind: 0.1, pigeons: 0 }],
-  [4.4, { open: 1, water: 0.14, birds: 0.1, wind: 0, pigeons: 0 }],
-  [5.7, { open: 1, water: 0.28, birds: 0.35, wind: 0, pigeons: 0 }],
-  [7, { open: 1, water: 0.12, birds: 0.15, wind: 0, pigeons: 0 }],
-  [8.6, { open: 1, water: 0, birds: 0.15, wind: 1, pigeons: 1 }],
+const SCENES: readonly (readonly [scene: number, mood: Mood])[] = [
+  [0, { open: 0, water: 0.7, birds: 0.8, wind: 0.35 }],
+  [0.5, { open: 1, water: 0.5, birds: 0.8, wind: 0.2 }],
+  [1, { open: 1, water: 0.7, birds: 1, wind: 0.1 }],
+  [2, { open: 1, water: 1, birds: 0.7, wind: 0.1 }],
+  [3, { open: 1, water: 0.2, birds: 0.2, wind: 0 }],
+  [4, { open: 1, water: 0.14, birds: 0.1, wind: 0 }],
+  [5, { open: 1, water: 0.28, birds: 0.35, wind: 0 }],
+  [6, { open: 1, water: 0.12, birds: 0.15, wind: 0 }],
+  [7, { open: 1, water: 0.12, birds: 0.3, wind: 0.05 }],
+  [8, { open: 1, water: 0, birds: 0.35, wind: 1 }],
 ];
 
 /** What can be heard at a point of the walk. */
-export const moodAt = (page: number): Mood => {
-  const next = SCENES.findIndex(([at]) => at > page);
+export const moodAt = (scene: number): Mood => {
+  const next = SCENES.findIndex(([at]) => at > scene);
   if (next === 0) return SCENES[0][1];
   if (next < 0) return SCENES[SCENES.length - 1][1];
   const [[start, a], [end, b]] = [SCENES[next - 1], SCENES[next]];
-  const part = (page - start) / (end - start);
+  const part = (scene - start) / (end - start);
   const mix = (key: keyof Mood) => a[key] + (b[key] - a[key]) * part;
   return {
     open: mix('open'),
     water: mix('water'),
     birds: mix('birds'),
     wind: mix('wind'),
-    pigeons: mix('pigeons'),
   };
 };
 
@@ -45,7 +45,7 @@ export class Sound {
   private readonly door: BiquadFilterNode;
   private readonly room: GainNode;
   private readonly levels: Record<'water' | 'wind', GainNode>;
-  private next = { bird: 1.5, coo: 1, drip: 0 };
+  private next = { bird: 1.5 };
 
   constructor(context: BaseAudioContext, random: () => number = Math.random) {
     this.context = context;
@@ -153,13 +153,8 @@ export class Sound {
     levels.water.gain.setTargetAtTime(mood.water, at, 0.2);
     levels.wind.gain.setTargetAtTime(mood.wind * 0.5, at, 0.3);
     // After a pause, do not play everything that was missed
-    for (const key of ['bird', 'coo', 'drip'] as const) if (next[key] < at - 1) next[key] = at + 0.2;
+    if (next.bird < at - 1) next.bird = at + 0.2;
     const soon = at + 0.15;
-    while (next.drip < soon) {
-      const pitch = 420 + this.random() * 900;
-      if (mood.water > 0.05) this.tone(next.drip, pitch, pitch * 1.7, 0.05 + this.random() * 0.05, 0.03, levels.water);
-      next.drip += 0.05 + this.random() * 0.25;
-    }
     while (next.bird < soon) {
       const pitch = 2900 + this.random() * 1500;
       const calls = 2 + Math.floor(this.random() * 4);
@@ -175,24 +170,6 @@ export class Sound {
         );
       next.bird += 1.2 + this.random() * 4;
     }
-    while (next.coo < soon) {
-      if (mood.pigeons > 0.1)
-        [0, 0.34, 0.95].forEach((late, i) => {
-          const when = next.coo + late;
-          this.tone(when, 330 + i * 14, 285, [0.24, 0.5, 0.3][i], 0.055 * mood.pigeons, this.output, 0.06);
-        });
-      next.coo += 2.4 + this.random() * 4;
-    }
-  }
-
-  /** An old wooden door on iron hinges. */
-  creak(at: number) {
-    let when = at;
-    for (let i = 0; i < 26; i++) {
-      this.hit(when, 420 + Math.sin(i / 4) * 160 + i * 9, 14, 0.045, 3.2, this.output);
-      when += 0.022 + 0.02 * Math.abs(Math.sin(i / 5)) + this.random() * 0.008;
-    }
-    this.hit(at, 110, 1.2, 0.16, 1.1, this.output);
   }
 
   splash(at: number, force: number) {
@@ -212,6 +189,19 @@ export class Sound {
       [5230, 0.025],
     ])
       this.tone(at + 0.02, pitch, pitch * 0.998, 0.4, loud, this.room);
+  }
+
+  /** A cup is set down on the stone counter. */
+  cup(at: number) {
+    this.hit(at, 2600, 9, 0.05, 0.5, this.room);
+    this.tone(at, 1850 + this.random() * 250, 1840, 0.16, 0.035, this.room);
+  }
+
+  /** Coloured glass turns in its frames. */
+  glass(at: number) {
+    [2090, 2350, 2790, 3135, 3520].forEach((pitch, i) =>
+      this.tone(at + i * 0.11, pitch, pitch * 0.999, 0.9, 0.028, this.room, 0.012)
+    );
   }
 
   dice(at: number) {

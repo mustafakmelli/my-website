@@ -1,7 +1,7 @@
 import { cat } from './cat';
 import { BAR, type Backgammon, type Move, OFF } from './game';
-import type { Pen, Point } from './pen';
-import { box, DEEP, facing, type Flat, floor, type Palette, ring } from './shapes';
+import { type Pen, type Point, thin } from './pen';
+import { box, DEEP, facing, type Flat, floor, type Palette, ring, shadow } from './shapes';
 
 const TOP = 0.86;
 const MIDDLE = DEEP - 1.12;
@@ -73,19 +73,29 @@ const pips: Record<number, readonly Flat[]> = {
 /** The move being played now, and how far along it is, from 0 to 1. */
 export type Playing = { move: Move; part: number } | undefined;
 
-/** The low table in the guest room, with a wooden board inlaid with triangles. */
-export const guest = (
-  pen: Pen,
-  colors: Palette,
-  time: number,
-  look: number,
-  game: Backgammon,
-  dice: readonly number[],
-  playing: Playing,
-  /** Goes from 1 to 0 while the dice roll. */
-  tumble: number
-) => {
-  cat(pen, colors, time + 1, look, [0.95, 0.85, DEEP - 1.95]);
+/** A rug, and the wooden table with its board. */
+const table = (pen: Pen, colors: Palette) => {
+  const rug = (points: readonly Flat[]) => floor(points, 0.31);
+  const [near, far] = [DEEP - 0.12, DEEP - 2.12];
+  pen.shape(rug(box(-1.9, far, 1.9, near)), colors.red, 1);
+  pen.shape(rug(box(-1.74, far + 0.14, 1.74, near - 0.14)), colors.lamp, 0.6);
+  pen.shape(rug(box(-1.64, far + 0.22, 1.64, near - 0.22)), colors.plum, 0.6);
+  for (let i = 0; i < 7; i++) {
+    const u = -1.38 + i * 0.46;
+    for (const v of [far + 0.42, near - 0.42]) {
+      pen.wash(rug(ring(u, v, 0.19, 4)), colors.orange, 0);
+      pen.wash(rug(ring(u, v, 0.1, 4)), colors.lime, 0);
+    }
+  }
+  for (let u = -1.9; u <= 1.9; u += 0.09)
+    pen.line(
+      rug([
+        [u, near],
+        [u + 0.01, near + 0.08],
+      ]),
+      0.6
+    );
+  shadow(pen, colors, floor([[-1, near - 0.3], [1, near - 0.3], [1.1, far + 0.1], [-0.9, far + 0.1]], 0.315), 0.4); // prettier-ignore
   const legs = facing(MIDDLE + DEPTH);
   for (const u of [-HALF, HALF - 0.08]) pen.shape(legs(box(u, 0.3, u + 0.08, TOP - 0.08)), colors.wood, 0.8);
   // Frame, then the playing surface
@@ -121,7 +131,24 @@ export const guest = (
       0.45
     );
   }
+  // Lamplight on the wood
+  pen.wash(board(box(-HALF, -DEPTH, HALF, DEPTH), 0.002), [thin('#fff3be', 0.3), thin('#fff3be', 0.3), thin('#fff3be', 0), thin('#fff3be', 0)], 0); // prettier-ignore
+};
 
+/** The low table in the guest room, with the game that is being played. */
+export const guest = (
+  pen: Pen,
+  colors: Palette,
+  time: number,
+  look: number,
+  game: Backgammon,
+  dice: readonly number[],
+  playing: Playing,
+  /** Goes from 1 to 0 while the dice roll. */
+  tumble: number
+) => {
+  cat(pen, colors, time + 1, look, [0.95, 0.85, DEEP - 1.95]);
+  pen.once('board', colors, [0, 2.2, DEEP + 0.7], () => table(pen, colors));
   // While a checker is in the air, it is not yet on the point it is going to.
   const flying = playing?.move;
   game.points.forEach((here, point) => {
