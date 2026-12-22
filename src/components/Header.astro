@@ -6,9 +6,11 @@ const path = Astro.url.pathname;
 ---
 
 <header class="shell flex items-center justify-between gap-3 py-4">
-  <a href="/" class="flex min-h-11 items-center font-bold [font-stretch:110%]" aria-label={`${site.name}, home`}>
-    <span class="hidden sm:inline">{site.name}</span>
-    <span class="sm:hidden">Mustafa</span>
+  <a href="/" class="flex min-h-11 items-center font-semibold" aria-label={`${site.name}, home`}>
+    <span lang="ar" class="font-display translate-y-[0.2em] text-[2rem] leading-none font-normal">
+      مصطفى
+    </span>
+    <span class="ml-3 hidden sm:inline">Mustafa Kashoul Melli</span>
   </a>
   <nav aria-label="Main" class="flex items-center gap-1 sm:gap-3">
     {nav.map((item) => (

@@ -12,18 +12,19 @@ export const startSystem = async (root: HTMLElement) => {
   const counters = {
     waiting: root.querySelector<HTMLElement>('[data-count=waiting]')!,
     services: root.querySelector<HTMLElement>('[data-count=services]')!,
-    done: root.querySelector<HTMLElement>('[data-count=done]')!,
+    yours: root.querySelector<HTMLElement>('[data-count=yours]')!,
   };
   const status = root.querySelector<HTMLElement>('[data-status]')!;
   const button = (name: string) => root.querySelector<HTMLButtonElement>(`[data-action=${name}]`)!;
 
   // The drawing library is large, so the text shows first and this loads after it.
   const { createScene } = await import('./scene');
-  const simulation = new Simulation();
+  const simulation = new Simulation(Math.random, 0.7);
+  let yours = 0;
   // Start with events already on their way.
   simulation.step(9);
   const views = panels.map((panel) => panel.dataset.view as View);
-  const scene = createScene(canvas, simulation, views, labels);
+  const scene = createScene(canvas, simulation, views, labels, root.querySelector<HTMLElement>('[data-tag]')!);
 
   const fit = () => {
     const stage = canvas.getBoundingClientRect().top;
@@ -48,7 +49,7 @@ export const startSystem = async (root: HTMLElement) => {
     const values = {
       waiting: simulation.queue.length,
       services: simulation.runningServices,
-      done: simulation.done,
+      yours,
     };
     for (const [name, value] of Object.entries(values)) {
       const element = counters[name as keyof typeof counters];
@@ -122,17 +123,53 @@ export const startSystem = async (root: HTMLElement) => {
   };
   button('burst').addEventListener('click', () => {
     simulation.burst(30);
-    say('30 events are on their way. Watch new services start.');
+    say('Rush hour. Watch more shops open.');
     if (!playing) setPlaying(true);
   });
   button('break').addEventListener('click', () => {
     say(
-      simulation.breakService()
-        ? 'A service went down. Its work went back to the queue.'
-        : 'Every service is already down. They restart by themselves.'
+      simulation.breakService() ? 'A shop closed. Its work is back in line.' : 'All shops are closed. They will reopen.'
     );
     if (!playing) setPlaying(true);
   });
+  root.querySelector<HTMLFormElement>('form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const field = root.querySelector<HTMLInputElement>('#visitor-name')!;
+    const name = field.value.trim();
+    if (!name) return;
+    simulation.visit('question', name);
+    yours += 1;
+    field.value = '';
+    // On a phone this closes the keyboard, which would cover the model
+    field.blur();
+    say(`${name} is on the way. Follow the name.`);
+    if (!playing) setPlaying(true);
+  });
+  simulation.onStored = (event) => {
+    if (event.label) say(`Marhaba, ${event.label}. Your window is red.`);
+  };
+
+  // What the visitor does becomes traffic. Nothing is sent anywhere or saved.
+  const visit = () => {
+    if (!playing || !visible) return;
+    simulation.visit();
+    yours += 1;
+  };
+  let scrolled = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      if (Math.abs(scrollY - scrolled) < 240) return;
+      scrolled = scrollY;
+      visit();
+    },
+    { passive: true }
+  );
+  addEventListener('pointerdown', visit);
+  addEventListener('keydown', (event) => {
+    if (!event.repeat) visit();
+  });
+
   button('pause').addEventListener('click', () => setPlaying(!playing));
 
   readScroll();

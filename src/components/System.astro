@@ -1,8 +1,8 @@
 ---
 import { parts } from '../data/resume';
 
-const control =
-  'min-h-11 rounded-full px-5 text-base font-semibold max-sm:px-3.5 max-[23.5rem]:px-3 max-[23.5rem]:text-[15px]';
+const control = 'min-h-11 rounded-[3px] px-4 text-base font-semibold';
+const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(tools);
 ---
 
 <section id="system" class="bg-band text-band-ink relative" aria-label="A working model of an event-driven system">
@@ -12,47 +12,77 @@ const control =
       {parts.map((part) => (
         <span
           data-label={part.view}
-          class="text-coal absolute top-0 left-0 rounded-full bg-white px-3 py-1 text-sm font-semibold whitespace-nowrap opacity-0 max-sm:px-2 max-sm:text-[13px]"
+          class="bg-coal absolute top-0 left-0 rounded-[3px] px-2.5 py-0.5 text-sm font-medium whitespace-nowrap text-white opacity-0 max-sm:px-1.5 max-sm:text-[13px]"
         >
           {part.label}
         </span>
       ))}
+      <span
+        data-tag
+        class="text-coal invisible absolute top-0 left-0 rounded-[3px] bg-white px-2.5 py-0.5 text-base font-semibold whitespace-nowrap"
+      ></span>
     </div>
-    <div class="controls shell absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pb-5 sm:pb-7">
-      <p data-status role="status" class="min-h-7 w-full text-base font-medium"></p>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-action="burst" class:list={[control, 'bg-sun text-coal hover:brightness-95']}>
-          Send 30 events
-        </button>
-        <button type="button" data-action="break" class:list={[control, 'bg-white/15 hover:bg-white/25']}>
-          Break a service
-        </button>
-        <button
-          type="button"
-          data-action="pause"
-          aria-label="Pause the animation"
-          class="group grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25"
-        >
-          <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
-            <path class="group-data-paused:hidden" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
-            <path class="hidden group-data-paused:block" d="M8 5l11 7-11 7z"></path>
-          </svg>
-        </button>
+    <div class="controls absolute inset-x-0 bottom-0 z-10">
+      <div class="bg-coal">
+        <div class="shell relative flex flex-wrap items-center gap-2 py-3">
+          <p
+            data-status
+            role="status"
+            class="lg:bg-coal order-last w-full text-[15px] font-medium empty:hidden lg:absolute lg:bottom-full lg:left-1/2 lg:mb-3 lg:w-fit lg:-translate-x-1/2 lg:rounded-[3px] lg:px-4 lg:py-2 lg:text-base"
+          ></p>
+          <form data-action="name" class="flex max-sm:w-full">
+            <label for="visitor-name" class="sr-only">
+              Your name. It stays in your browser.
+            </label>
+            <input
+              id="visitor-name"
+              name="name"
+              maxlength="18"
+              autocomplete="off"
+              required
+              placeholder="Your name"
+              class="text-coal min-h-11 w-40 rounded-l-[3px] bg-white px-4 text-base placeholder:text-[#5d6967] max-sm:w-auto max-sm:flex-1"
+            />
+            <button
+              type="submit"
+              class="bg-sun text-coal min-h-11 rounded-r-[3px] px-4 text-base font-semibold hover:brightness-95"
+            >
+              Send<span class="max-sm:hidden"> it through</span>
+            </button>
+          </form>
+          <button type="button" data-action="burst" class:list={[control, 'bg-white/15 hover:bg-white/25']}>
+            Rush hour
+          </button>
+          <button type="button" data-action="break" class:list={[control, 'bg-white/15 hover:bg-white/25']}>
+            Close a shop
+          </button>
+          <button
+            type="button"
+            data-action="pause"
+            aria-label="Pause the animation"
+            class="group grid size-11 place-items-center rounded-[3px] bg-white/15 hover:bg-white/25"
+          >
+            <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
+              <path class="group-data-paused:hidden" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+              <path class="hidden group-data-paused:block" d="M8 5l11 7-11 7z"></path>
+            </svg>
+          </button>
+          <dl class="counts flex gap-5 text-[15px] whitespace-nowrap tabular-nums sm:ml-auto">
+            {[
+              ['waiting', 'In line'],
+              ['services', 'Shops open'],
+              ['yours', 'From you'],
+            ].map(([name, label]) => (
+              <div class="flex items-baseline gap-2">
+                <dt>{label}</dt>
+                <dd data-count={name} class="min-w-[2ch] text-xl font-semibold">
+                  0
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
-      <dl class="flex gap-6 text-[15px] tabular-nums">
-        {[
-          ['waiting', 'Waiting'],
-          ['services', 'Services'],
-          ['done', 'Done'],
-        ].map(([name, label]) => (
-          <div class="flex items-baseline gap-2">
-            <dt>{label}</dt>
-            <dd data-count={name} class="min-w-[2ch] text-xl font-bold">
-              0
-            </dd>
-          </div>
-        ))}
-      </dl>
     </div>
   </div>
 
@@ -63,15 +93,14 @@ const control =
       </div>
     </div>
     {parts.map((part) => (
-      <div data-view={part.view} class="shell flex h-svh items-end pb-44 lg:items-center lg:pb-0">
-        <div class="panel text-coal w-full max-w-[25rem] rounded-2xl bg-white p-6 sm:p-9">
-          <h2 class="text-[clamp(1.7rem,3vw,2.5rem)]">{part.title}</h2>
-          <p class="mt-3 text-[1.1rem]">{part.text}</p>
-          <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tools I use for this">
-            {part.tools.map((tool) => (
-              <li class="rounded-full bg-[#e4e7ff] px-3 py-1 text-base font-medium">{tool}</li>
-            ))}
-          </ul>
+      <div data-view={part.view} class="shell flex h-svh items-end pb-[10.5rem] lg:items-center lg:pb-0">
+        <div class="panel text-coal w-full max-w-[25rem] bg-white">
+          <div class="ablaq h-3.5"></div>
+          <div class="p-6 sm:p-8">
+            <h2 class="text-[clamp(2rem,3.6vw,3rem)]">{part.title}</h2>
+            <p class="mt-3">{part.text}</p>
+            <p class="mt-4 font-semibold text-[#0e6f69]">{listOf(part.tools)}</p>
+          </div>
         </div>
       </div>
     ))}

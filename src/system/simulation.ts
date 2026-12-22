@@ -4,12 +4,17 @@
  */
 
 export type EventKind = 'task' | 'question';
+/** `page` events are background traffic. `visitor` events come from what the visitor does. */
+export type EventSource = 'page' | 'visitor';
 export type Stage = 'toApi' | 'toQueue' | 'queued' | 'toWorker' | 'working' | 'toStore';
 export type WorkerState = 'off' | 'starting' | 'up' | 'down';
 
 export interface SystemEvent {
   id: number;
   kind: EventKind;
+  source: EventSource;
+  /** Text that travels with the event, such as a name. */
+  label?: string;
   stage: Stage;
   /** Seconds spent in the current stage. */
   time: number;
@@ -30,8 +35,8 @@ export interface Worker {
 export const DURATION = { toApi: 1.1, toQueue: 0.9, toWorker: 0.7, working: 1.2, toStore: 1 } as const;
 
 const TICK = 1 / 60;
-const EVENTS_PER_SECOND = 1.2;
-const BURST_PER_SECOND = 16;
+const ENTER_PER_SECOND = 16;
+const MAX_VISITOR_WAITING = 24;
 const SCALE_UP_AT = 8;
 const SCALE_DOWN_AFTER = 4;
 const START_TIME = 1;
@@ -58,15 +63,23 @@ export class Simulation {
   created = 0;
   done = 0;
   retried = 0;
+  /** How many of the stored events carried a label. */
+  named = 0;
+
+  /** Called when an event is stored. */
+  onStored: (event: SystemEvent) => void = () => {};
 
   private random: () => number;
+  private eventsPerSecond: number;
   private clock = 0;
   private untilNext = 0;
-  private burstLeft = 0;
+  private untilEnter = 0;
+  private outside: Pick<SystemEvent, 'kind' | 'source' | 'label'>[] = [];
   private quietFor = 0;
 
-  constructor(random: () => number = Math.random) {
+  constructor(random: () => number = Math.random, eventsPerSecond = 1.2) {
     this.random = random;
+    this.eventsPerSecond = eventsPerSecond;
   }
 
   get runningServices() {
@@ -75,7 +88,13 @@ export class Simulation {
 
   /** Sends extra events on top of the normal traffic. */
   burst(count: number) {
-    this.burstLeft += count;
+    for (let i = 0; i < count; i++) this.outside.push({ kind: this.randomKind(), source: 'page' });
+  }
+
+  /** Sends one event for something the visitor did. Fast scrolling can't flood the system. */
+  visit(kind: EventKind = 'task', label?: string) {
+    const waiting = this.outside.filter((event) => event.source === 'visitor').length;
+    if (label || waiting < MAX_VISITOR_WAITING) this.outside.push({ kind, source: 'visitor', label });
   }
 
   /** Takes down one running service. Its event goes back to the front of the queue. */
@@ -113,18 +132,21 @@ export class Simulation {
 
   private arrive() {
     this.untilNext -= TICK;
-    if (this.untilNext > 0) return;
-    const event: SystemEvent = {
-      id: this.created,
-      kind: this.random() < 0.22 ? 'question' : 'task',
-      stage: 'toApi',
-      time: 0,
-      worker: -1,
-    };
+    this.untilEnter -= TICK;
+    if (this.untilNext <= 0) {
+      this.outside.push({ kind: this.randomKind(), source: 'page' });
+      this.untilNext = (0.6 + this.random() * 0.8) / this.eventsPerSecond;
+    }
+    if (this.untilEnter > 0) return;
+    const next = this.outside.shift();
+    if (!next) return;
+    this.events.push({ ...next, id: this.created, stage: 'toApi', time: 0, worker: -1 });
     this.created += 1;
-    this.events.push(event);
-    if (this.burstLeft > 0) this.burstLeft -= 1;
-    this.untilNext = this.burstLeft > 0 ? 1 / BURST_PER_SECOND : (0.6 + this.random() * 0.8) / EVENTS_PER_SECOND;
+    this.untilEnter = 1 / ENTER_PER_SECOND;
+  }
+
+  private randomKind(): EventKind {
+    return this.random() < 0.22 ? 'question' : 'task';
   }
 
   private advance() {
@@ -143,6 +165,8 @@ export class Simulation {
         this.move(event, 'toStore');
       } else {
         this.done += 1;
+        if (event.label) this.named += 1;
+        this.onStored(event);
       }
     }
     this.events = this.events.filter((event) => event.stage !== 'toStore' || event.time < DURATION.toStore);

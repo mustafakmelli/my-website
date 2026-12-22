@@ -2,10 +2,11 @@
 import { site, social } from '../data/site';
 ---
 
-<footer class="bg-band text-band-ink">
+<footer class="bg-band text-band-ink stars">
+  <div class="ablaq h-4"></div>
   <div class="shell flex flex-wrap items-end justify-between gap-x-12 gap-y-8 py-14 sm:py-20">
     <div class="max-w-2xl">
-      <h2 class="text-[clamp(2.2rem,6vw,4.6rem)]">Let's build something</h2>
+      <h2 class="text-[clamp(3rem,8vw,6.6rem)]">Let's build something</h2>
     </div>
     <ul class="flex flex-wrap gap-3">
       {social.map((item, index) => (
@@ -13,8 +14,8 @@ import { site, social } from '../data/site';
           <a
             href={item.url}
             class:list={[
-              'flex min-h-12 items-center rounded-full px-5 font-semibold',
-              index === 0 ? 'bg-sun text-coal hover:brightness-95' : 'bg-white/15 hover:bg-white/25',
+              'flex min-h-12 items-center rounded-[3px] px-5 font-semibold',
+              index === 0 ? 'bg-sun text-coal hover:brightness-95' : 'bg-black/25 hover:bg-black/40',
             ]}
           >
             {item.name}

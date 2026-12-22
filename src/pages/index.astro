@@ -20,9 +20,10 @@ const person = {
 
 <Base type="profile" overlay>
   <System>
-    <h1 class="max-w-[15ch] text-[clamp(2.1rem,min(6vw,9.5vh),5rem)]">I build systems that keep running</h1>
-    <p class="mt-4 max-w-[44ch] text-[1.1rem] sm:text-[1.2rem]">
-      I'm Mustafa, a software engineer at SEEK. This one is live. Try to break it, or scroll to look inside.
+    <h1 class="max-w-[13ch] text-[clamp(2.6rem,min(11.8vw,11.5vh),7rem)]">I build systems that keep running</h1>
+    <p class="mt-3 max-w-[62ch] text-base sm:text-[1.1rem]">
+      I'm Mustafa. I studied in Damascus and work in Kuala Lumpur, so this one runs between the two. You're already in
+      it.
     </p>
   </System>
 
@@ -31,7 +32,7 @@ const person = {
     <ol class="border-line mt-8 border-t">
       {experience.map((job) => (
         <li class="reveal border-line grid items-baseline gap-x-8 border-b py-5 grid-cols-[minmax(0,1fr)_auto]">
-          <h3 class="text-[1.6rem] sm:text-[2rem]">{job.company}</h3>
+          <h3 class="font-display text-[2rem] leading-none font-normal sm:text-[2.8rem]">{job.company}</h3>
           <p class="text-soft">{job.dates}</p>
         </li>
       ))}

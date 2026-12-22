@@ -58,3 +58,19 @@ test('the result does not depend on the frame rate', () => {
   assert.equal(smooth.created, choppy.created);
   assert.equal(smooth.done, choppy.done);
 });
+
+test('what a visitor sends keeps its label until it is stored', () => {
+  const system = new Simulation(seeded(11), 0.5);
+  const stored: string[] = [];
+  system.onStored = (event) => event.label && stored.push(event.label);
+  system.visit('question', 'Sara');
+  system.step(15);
+  assert.deepEqual(stored, ['Sara']);
+});
+
+test('fast scrolling cannot flood the system', () => {
+  const system = new Simulation(seeded(11), 0.5);
+  for (let i = 0; i < 500; i++) system.visit();
+  system.step(10);
+  assert.ok(system.created < 40);
+});

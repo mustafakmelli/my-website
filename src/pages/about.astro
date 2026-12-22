@@ -10,22 +10,30 @@ import Base from '../layouts/Base.astro';
   type="profile"
   description="Experience, certifications and education of Mustafa Kashoul Melli, a software engineer in Kuala Lumpur."
 >
-  <div slot="band" class="shell grid items-end gap-x-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-    <div class="pt-10 pb-10 md:self-center md:py-16">
-      <h1 class="text-[clamp(2.4rem,5.4vw,4.4rem)]">Hi, I'm Mustafa</h1>
-      <p class="mt-5 max-w-[42ch] text-[1.2rem]">
-        I'm a software engineer at SEEK in Kuala Lumpur, with more than six years of experience. I build scalable
-        systems and AI agents.
-      </p>
+  <div slot="band" class="stars">
+    <div class="shell grid items-end gap-x-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div class="pt-10 pb-10 md:self-center md:py-16">
+        <h1 class="text-[clamp(3rem,7vw,6rem)]">
+          <span lang="ar" dir="rtl">
+            مرحبا
+          </span>
+          , I'm Mustafa
+        </h1>
+        <p class="mt-5 max-w-[42ch] text-[1.2rem]">
+          I'm a software engineer at SEEK in Kuala Lumpur, with more than six years of experience. I build scalable
+          systems and AI agents.
+        </p>
+      </div>
+      <Image
+        src={portrait}
+        alt="Mustafa, smiling, in round glasses and a black T-shirt"
+        widths={[400, 692]}
+        sizes="(min-width: 768px) 34vw, 90vw"
+        loading="eager"
+        class="aspect-square w-full object-cover object-top"
+      />
     </div>
-    <Image
-      src={portrait}
-      alt="Mustafa, smiling, in round glasses and a black T-shirt"
-      widths={[400, 692]}
-      sizes="(min-width: 768px) 34vw, 90vw"
-      loading="eager"
-      class="aspect-square w-full rounded-t-2xl object-cover object-top"
-    />
+    <div class="ablaq h-4"></div>
   </div>
 
   <section class="shell py-20 sm:py-28">
@@ -39,7 +47,7 @@ import Base from '../layouts/Base.astro';
             {job.place}
           </p>
           <div>
-            <h3 class="text-[1.4rem]">{job.company}</h3>
+            <h3 class="font-display text-[1.9rem] leading-none font-normal">{job.company}</h3>
             <p class="mt-2 max-w-[60ch]">{job.text}</p>
           </div>
         </li>
@@ -47,7 +55,7 @@ import Base from '../layouts/Base.astro';
     </ol>
     <div class="mt-16 grid gap-10 md:grid-cols-2">
       <div>
-        <h2 class="text-[1.4rem]">Certifications</h2>
+        <h2 class="text-[1.9rem]">Certifications</h2>
         {certifications.map((item) => (
           <p class="mt-2">
             {item.name} <span class="text-soft">{item.year}</span>
@@ -55,7 +63,7 @@ import Base from '../layouts/Base.astro';
         ))}
       </div>
       <div>
-        <h2 class="text-[1.4rem]">Education</h2>
+        <h2 class="text-[1.9rem]">Education</h2>
         <p class="mt-2">Bachelor in Software Engineering</p>
         <p class="text-soft">Damascus University, 2024</p>
       </div>

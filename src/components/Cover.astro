@@ -13,7 +13,7 @@ const { post, widths, sizes, eager = false, class: className } = Astro.props;
 const image = post.data.heroImage;
 const shared = {
   loading: eager ? ('eager' as const) : ('lazy' as const),
-  class: `aspect-video w-full rounded-md object-cover ${className ?? ''}`,
+  class: `aspect-video w-full object-cover ${className ?? ''}`,
 };
 ---
 
