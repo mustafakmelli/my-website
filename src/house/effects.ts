@@ -1,5 +1,5 @@
-import type { Pen, Point } from './pen';
-import { night, type Palette } from './shapes';
+import { type Pen, type Point, thin } from './pen';
+import { night, type Palette, ring } from './shapes';
 
 type Kind = 'petal' | 'drop' | 'feather' | 'thread' | 'light';
 type Bit = {
@@ -91,45 +91,27 @@ export class Effects {
   }
 
   draw(pen: Pen, colors: Palette) {
-    const { context } = pen;
     for (const { kind, at, turn, left, hue } of this.bits) {
-      const spot = pen.spot(at);
-      if (!spot || spot.scale > 1600) continue;
-      const { x, y, scale } = spot;
-      context.save();
-      context.translate(x, y);
-      context.globalAlpha = Math.min(1, left * 2);
+      const on = pen.toward(at);
+      const strong = Math.min(1, left * 2);
       if (kind === 'light') {
-        const size = scale * 0.13 * (0.8 + 0.3 * Math.sin(turn * 3));
-        const glow = context.createRadialGradient(0, 0, 0, 0, 0, size);
-        glow.addColorStop(0, 'rgb(255 236 170 / 0.95)');
-        glow.addColorStop(0.2, 'rgb(255 215 110 / 0.6)');
-        glow.addColorStop(1, 'rgb(255 205 100 / 0)');
-        context.fillStyle = glow;
-        context.fillRect(-size, -size, size * 2, size * 2);
-      } else if (kind === 'thread') {
-        context.rotate(turn * 2);
-        context.strokeStyle = THREADS[hue];
-        context.lineWidth = Math.max(1.5, scale * 0.013);
-        context.lineCap = 'round';
-        context.beginPath();
-        context.moveTo(-scale * 0.07, 0);
-        context.quadraticCurveTo(0, scale * 0.07 * Math.sin(turn * 3), scale * 0.07, 0);
-        context.stroke();
-      } else {
-        // The width changes as it turns in the air
-        const [long, wide] = { petal: [0.075, 0.042], drop: [0.05, 0.034], feather: [0.17, 0.045] }[kind];
-        context.rotate(kind === 'drop' ? 1.57 : turn);
-        context.scale(1, kind === 'drop' ? 1 : 0.35 + 0.65 * Math.abs(Math.sin(turn * 1.7)));
-        context.beginPath();
-        context.ellipse(0, 0, scale * long, scale * wide, 0, 0, 7);
-        context.fillStyle = kind === 'drop' && hue ? colors.water : colors.jasmine;
-        context.fill();
-        context.strokeStyle = kind === 'drop' ? colors.waterInk : colors.ink;
-        context.lineWidth = Math.max(0.7, scale * 0.006);
-        context.stroke();
+        pen.glow(at, 0.15 * (0.8 + 0.3 * Math.sin(turn * 3)), thin('#ffe08a', strong));
+        continue;
       }
-      context.restore();
+      const angle = kind === 'drop' ? Math.PI / 2 : kind === 'thread' ? turn * 2 : turn;
+      const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+      const place = (u: number, v: number) => on(u * cos - v * sin, u * sin + v * cos);
+      if (kind === 'thread') {
+        const bend = 0.05 * Math.sin(turn * 3);
+        pen.line([place(-0.07, 0), place(-0.03, bend), place(0.03, bend), place(0.07, 0)], 1.7, THREADS[hue]);
+        continue;
+      }
+      // The width changes as it turns in the air
+      const [long, wide] = { petal: [0.075, 0.042], drop: [0.05, 0.034], feather: [0.17, 0.045] }[kind];
+      const flat = kind === 'drop' ? 1 : 0.35 + 0.65 * Math.abs(Math.sin(turn * 1.7));
+      const shape = ring(0, 0, 1, 10).map(([u, v]) => place(u * long, v * wide * flat));
+      pen.wash(shape, thin(kind === 'drop' && hue ? colors.water : colors.jasmine, strong), 0);
+      pen.line([...shape, shape[0]], 0.4, thin(kind === 'drop' ? colors.waterInk : colors.ink, strong));
     }
   }
 }
@@ -137,16 +119,17 @@ export class Effects {
 /** Sunlight falls over the left wall and moves a little, as if leaves were in its way. */
 export const sunlight = (pen: Pen, colors: Palette, time: number) => {
   if (colors === night) return;
-  for (let i = 0; i < 4; i++) {
-    const z = -2.6 - i * 2.7;
+  for (let i = 0; i < 5; i++) {
+    const z = -2 - i * 2.3;
     const wide = 1 + 0.18 * Math.sin(time * 0.5 + i * 1.7);
-    const strong = 0.13 + 0.05 * Math.sin(time * 0.7 + i * 2.3);
+    const strong = 0.3 + 0.07 * Math.sin(time * 0.7 + i * 2.3);
     const beam: Point[] = [
       [-5.2, 6.4, z],
       [-5.2, 6.4, z - wide],
       [2.4, 0, z - 1.2 - wide * 1.5],
       [2.4, 0, z - 1.2],
     ];
-    pen.wash(beam, `rgb(255 243 190 / ${strong})`, 0);
+    const [from, to] = [thin('#fff3be', strong), thin('#fff3be', 0.03)];
+    pen.wash(beam, [from, from, to, to], 0);
   }
 };

@@ -1,4 +1,4 @@
-import { curve, type Pen, type Point, dice } from './pen';
+import { curve, dice, type Pen, type Point, thin } from './pen';
 
 export type Palette = Record<
   | 'ink'
@@ -20,7 +20,12 @@ export type Palette = Record<
   | 'waterInk'
   | 'jasmine'
   | 'wood'
-  | 'lamp',
+  | 'lamp'
+  | 'pink'
+  | 'plum'
+  | 'red'
+  | 'copper'
+  | 'shadow',
   string
 >;
 
@@ -45,6 +50,11 @@ export const day: Palette = {
   jasmine: '#ffffff',
   wood: '#a8653f',
   lamp: '#ffd35c',
+  pink: '#e8578f',
+  plum: '#7a3f78',
+  red: '#c9463a',
+  copper: '#d9824a',
+  shadow: '#2b2a5c',
 };
 
 export const night: Palette = {
@@ -68,6 +78,11 @@ export const night: Palette = {
   jasmine: '#ffffff',
   wood: '#5e3f4e',
   lamp: '#ffd766',
+  pink: '#b8487f',
+  plum: '#54325f',
+  red: '#94384a',
+  copper: '#b06a4c',
+  shadow: '#0a0c24',
 };
 
 export const WIDE = 5.2; // half the width of the courtyard
@@ -183,6 +198,37 @@ export const leaf = (pen: Pen, onto: Onto, x: number, y: number, long: number, a
   pen.line(onto([blade[0], blade[1], blade[2]]), 0.45);
 };
 
+/** A soft shadow: strong along the first edge and gone at the opposite one. */
+export const shadow = (pen: Pen, colors: Palette, [a, b, c, d]: readonly Point[], strong = 0.35) => {
+  const [dark, clear] = [thin(colors.shadow, strong), thin(colors.shadow, 0)];
+  pen.wash([a, b, c, d], [dark, dark, clear, clear], 0);
+};
+
+/** Leaves in a pot. */
+export const plant = (pen: Pen, colors: Palette, [x, y, z]: Point, size: number, pot: string, bloom?: string) => {
+  const at = facing(z, x, y, size);
+  const random = dice(Math.round(x * 91 + z * 17 + size * 53));
+  pen.shape(
+    at([
+      [-0.17, 0],
+      [0.17, 0],
+      [0.23, 0.36],
+      [-0.23, 0.36],
+    ]),
+    pot,
+    0.8
+  );
+  pen.shape(at(box(-0.26, 0.34, 0.26, 0.42)), pot, 0.7);
+  pen.sway = 0.012;
+  for (let i = 0; i < 34; i++) {
+    const [angle, far] = [0.15 + random() * 2.85, random() * 0.42];
+    const [u, v] = [Math.cos(angle) * far, 0.44 + Math.sin(angle) * far];
+    leaf(pen, at, u, v, 0.2, angle + random() - 0.5, i % 3 ? colors.leaf : colors.leafLight);
+    if (bloom && i % 5 === 0) flower(pen, at, u, v + 0.1, 0.085, bloom, random() * 6);
+  }
+  pen.sway = 0;
+};
+
 /** A box standing on the floor, seen from the street side and a little from above. */
 export const crate = (
   pen: Pen,
@@ -192,7 +238,7 @@ export const crate = (
   lid = color,
   width = 0.8
 ) => {
-  const { at } = pen.camera;
+  const at = pen.eye;
   if (at[0] < left) pen.shape(side(left)(box(back, bottom, front, top)), color, width);
   if (at[0] > right) pen.shape(side(right)(box(back, bottom, front, top)), color, width);
   if (at[1] > top) pen.shape(floor(box(left, back, right, front), top), lid, width);

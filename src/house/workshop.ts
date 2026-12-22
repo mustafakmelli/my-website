@@ -1,7 +1,7 @@
 import { cat } from './cat';
 import { type Loom, orders, ROWS, SIZE } from './loom';
-import { curve, dice, type Pen, type Point } from './pen';
-import { box, crate, DEEP, facing, type Flat, floor, type Palette, ring, side } from './shapes';
+import { curve, dice, type Pen, type Point, thin } from './pen';
+import { box, crate, DEEP, facing, type Flat, floor, type Palette, ring, shadow, side } from './shapes';
 
 const BACK = DEEP - 4.4;
 const [LEFT, RIGHT] = [-6.6, -1.2];
@@ -27,16 +27,9 @@ const swatch = (pen: Pen, colors: Palette, at: (points: readonly Flat[]) => Poin
   );
 };
 
-/** The weaving room. `done` counts the rows woven so far, and its fraction is how far the shuttle has flown. */
-export const workshop = (
-  pen: Pen,
-  colors: Palette,
-  time: number,
-  look: number,
-  loom: Loom,
-  cloth: Cloth,
-  done: number
-) => {
+const EYE: Point = [-4, 1.75, DEEP];
+
+const room = (pen: Pen, colors: Palette) => {
   const back = facing(BACK);
   pen.wash(back(box(LEFT, 0, RIGHT, 5.2)), colors.lime, 0);
   for (const x of [LEFT, RIGHT]) pen.shape(side(x)(box(BACK, 0, DEEP, 5.2)), colors.floor, 0.8);
@@ -60,7 +53,7 @@ export const workshop = (
 
   // A shelf of thread
   pen.shape(back(box(LEFT + 0.1, 2.72, RIGHT - 0.1, 2.8)), colors.wood, 0.8);
-  const threads = [colors.orange, colors.door, colors.lamp, '#e8578f', colors.leafLight, colors.basalt];
+  const threads = [colors.orange, colors.door, colors.lamp, colors.pink, colors.leafLight, colors.basalt];
   for (let i = 0; i < 17; i++) {
     const u = LEFT + 0.32 + i * 0.29;
     const spool = facing(BACK + 0.12, u, 2.8);
@@ -75,6 +68,33 @@ export const workshop = (
       );
     for (const v of [0, 0.3]) pen.shape(spool(box(-0.12, v, 0.12, v + 0.04)), colors.wood, 0.6);
   }
+  for (const x of [LEFT, RIGHT])
+    shadow(pen, colors, side(x)([[BACK, 0], [BACK, 5.2], [BACK + 1.6, 5.2], [BACK + 1.6, 0]]), 0.3); // prettier-ignore
+  shadow(pen, colors, floor([[LEFT, BACK], [RIGHT, BACK], [RIGHT, BACK + 1.4], [LEFT, BACK + 1.4]], 0.004), 0.35); // prettier-ignore
+  // Daylight on the floor
+  const [warm, gone] = [thin('#fff3be', 0.5), thin('#fff3be', 0)];
+  pen.wash(floor([[-6, BACK + 0.6], [-5, BACK + 0.6], [-3.4, DEEP - 0.6], [-4.8, DEEP - 0.6]], 0.006), [warm, warm, gone, gone], 0); // prettier-ignore
+  // Finished rolls stand in the corner
+  [colors.red, colors.lamp, colors.plum, colors.leafLight].forEach((color, i) => {
+    const roll = facing(BACK + 0.35 + (i % 2) * 0.16, -6.4 + i * 0.21, 0);
+    pen.shape(roll(box(-0.09, 0.02, 0.09, 1.5 - i * 0.13)), color, 0.9);
+    for (let v = 0.15; v < 1.3 - i * 0.13; v += 0.2) pen.wash(roll(ring(0, v, 0.055, 4)), colors.lime, 0);
+  });
+  // The loom throws a shadow
+  pen.wash(floor(box(MIDDLE - 1.5, FRONT - 0.5, MIDDLE + 1.6, FRONT + 0.2), 0.005), thin(colors.shadow, 0.2), 0);
+};
+
+/** The weaving room. `done` counts the rows woven so far, and its fraction is how far the shuttle has flown. */
+export const workshop = (
+  pen: Pen,
+  colors: Palette,
+  time: number,
+  look: number,
+  loom: Loom,
+  cloth: Cloth,
+  done: number
+) => {
+  pen.once('workshop', colors, EYE, () => room(pen, colors));
   // The loom: posts, beams, and the threads between them
   const [left, right] = [MIDDLE - WIDTH / 2, MIDDLE + WIDTH / 2];
   const at = facing(FRONT);
@@ -214,7 +234,7 @@ export const workshop = (
   const seat = BEAM + 0.03;
   cat(pen, colors, time + 4, look, [right - 0.3, seat, FRONT + 0.2]);
   const ball = facing(FRONT + 0.24, right - 0.72 + Math.sin(time * 1.4) * 0.02, seat + 0.1);
-  pen.shape(ball(ring(0, 0, 0.1, 12)), '#e8578f', 0.9);
+  pen.shape(ball(ring(0, 0, 0.1, 12)), colors.pink, 0.9);
   for (const v of [-0.03, 0.02, 0.06])
     pen.line(
       ball([
@@ -234,6 +254,6 @@ export const workshop = (
       ])
     ),
     1.1,
-    '#e8578f'
+    colors.pink
   );
 };

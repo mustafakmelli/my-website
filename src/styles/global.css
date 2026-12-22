@@ -105,24 +105,23 @@
   rotate: -1.2deg;
 }
 
-/* A phone on its side is too short for the drawing, so the notes follow each other as plain text. */
-@media (max-height: 519px) {
-  #house,
-  #house > :last-child,
-  #house > :last-child > * {
-    position: static;
-    height: auto;
-  }
-  #house > :first-child,
-  #house [data-action],
-  #house .pattern {
+/* Without the drawing, or on a phone on its side, the notes follow each other as plain text. */
+#house.plain {
+  height: auto !important;
+  & > :first-child,
+  [data-action],
+  .pattern {
     display: none;
   }
-  #house > :last-child {
+  & > :last-child {
     background: var(--band);
     padding-block: 5rem 1.5rem;
   }
-  #house > :last-child > * {
+  & > :last-child,
+  & > :last-child > *,
+  [data-scene] {
+    position: static;
+    height: auto !important;
     padding-block: 0 1.5rem;
   }
 }
