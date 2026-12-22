@@ -30,9 +30,8 @@ const person = {
     <h2 class="section-title">Where I've worked</h2>
     <ol class="border-line mt-8 border-t">
       {experience.map((job) => (
-        <li class="reveal border-line grid items-baseline gap-x-8 border-b py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <li class="reveal border-line grid items-baseline gap-x-8 border-b py-5 grid-cols-[minmax(0,1fr)_auto]">
           <h3 class="text-[1.6rem] sm:text-[2rem]">{job.company}</h3>
-          <p>{job.role}</p>
           <p class="text-soft">{job.dates}</p>
         </li>
       ))}

@@ -32,7 +32,7 @@ export const parts = [
     view: 'agent',
     label: 'AI agent',
     title: 'An agent takes the questions',
-    text: 'I built workflows like this at SEEK. They cut manual support by 70%.',
+    text: 'I have built workflows like this that cut manual support by 70%.',
     tools: ['Bedrock AgentCore', 'LangChain', 'LangGraph', 'MCP', 'RAG'],
   },
   {
@@ -46,28 +46,24 @@ export const parts = [
 
 export const experience = [
   {
-    role: 'Software Engineer',
     company: 'SEEK',
     place: 'Kuala Lumpur',
     dates: '2025 to now',
     text: 'Rails services, event-driven systems on AWS, and AI agents that take over repetitive work.',
   },
   {
-    role: 'Software Engineer',
     company: 'Averroes.ai',
     place: 'California',
     dates: '2023 to 2025',
     text: 'Image-processing services in Node.js, .NET and Go for an AI visual inspection platform.',
   },
   {
-    role: 'Frontend Engineer',
     company: 'Ecomundo',
     place: 'France',
     dates: '2022 to 2023',
     text: 'A shared React library and a move to micro-frontends.',
   },
   {
-    role: 'Frontend Developer',
     company: 'Unifi Solutions',
     place: 'Canada',
     dates: '2021 to 2022',

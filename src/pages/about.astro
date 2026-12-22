@@ -14,8 +14,8 @@ import Base from '../layouts/Base.astro';
     <div class="pt-10 pb-10 md:self-center md:py-16">
       <h1 class="text-[clamp(2.4rem,5.4vw,4.4rem)]">Hi, I'm Mustafa</h1>
       <p class="mt-5 max-w-[42ch] text-[1.2rem]">
-        I started in frontend and moved toward the systems behind it. Today I build backend services and AI agents at
-        SEEK in Kuala Lumpur.
+        I'm a software engineer at SEEK in Kuala Lumpur, with more than five years of experience. I build scalable
+        systems and AI agents.
       </p>
     </div>
     <Image
@@ -39,9 +39,7 @@ import Base from '../layouts/Base.astro';
             {job.place}
           </p>
           <div>
-            <h3 class="text-[1.4rem]">
-              {job.role}, {job.company}
-            </h3>
+            <h3 class="text-[1.4rem]">{job.company}</h3>
             <p class="mt-2 max-w-[60ch]">{job.text}</p>
           </div>
         </li>
