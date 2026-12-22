@@ -21,11 +21,11 @@ const EYE: Point = [0, 1.75, -0.3];
 const [HALF, BACK, HIGH] = [2.75, -5.2, 4.3];
 
 /** Every window uses the same three colours: the stars, the corners and the crown. */
-export const sets: readonly { name: string; colors: readonly [string, string, string] }[] = [
-  { name: 'orange, blue and yellow', colors: ['#f57c1f', '#2f86c4', '#ffd35c'] },
-  { name: 'pink, green and yellow', colors: ['#e8578f', '#2f9e78', '#ffd35c'] },
-  { name: 'blue, purple and white', colors: ['#3a9fd6', '#6a4aa8', '#eaf6ff'] },
-  { name: 'red, orange and green', colors: ['#d8402f', '#ff9f38', '#57a85a'] },
+export const sets: readonly (readonly [string, string, string])[] = [
+  ['#f57c1f', '#2f86c4', '#ffd35c'],
+  ['#e8578f', '#2f9e78', '#ffd35c'],
+  ['#3a9fd6', '#6a4aa8', '#eaf6ff'],
+  ['#d8402f', '#ff9f38', '#57a85a'],
 ];
 
 /** The glass the visitor chose, and how far the change has come. */
@@ -154,7 +154,7 @@ const seat = (pen: Pen, colors: Palette) => {
 /** The colour of one pane now. The change runs from window to window. */
 const tint = (glass: Glass, color: 0 | 1 | 2, place: number) => {
   const part = Math.min(1, Math.max(0, glass.part * 2.2 - place * 0.28));
-  return blend(sets[glass.before].colors[color], sets[glass.now].colors[color], part * part * (3 - 2 * part));
+  return blend(sets[glass.before][color], sets[glass.now][color], part * part * (3 - 2 * part));
 };
 
 export const glassRoom = (pen: Pen, colors: Palette, time: number, look: number, glass: Glass) =>

@@ -281,12 +281,12 @@ const leaves = (pen: Pen, colors: Palette, open: number) => {
 
 /** Somebody has leaned a bicycle against the wall. */
 const bicycle = (pen: Pen, colors: Palette) => {
-  const at = facing(0.34, -4.1, 0);
+  const at = facing(0.34, -3.45, 0);
   const wheels: Flat[] = [
     [-0.56, 0.36],
     [0.56, 0.36],
   ];
-  pen.wash(floor([[-4.9, 0.1], [-3.2, 0.1], [-2.9, 0.8], [-4.7, 0.8]], 0.004), thin(colors.shadow, 0.18), 0); // prettier-ignore
+  pen.wash(floor([[-4.25, 0.1], [-2.55, 0.1], [-2.25, 0.8], [-4.05, 0.8]], 0.004), thin(colors.shadow, 0.18), 0); // prettier-ignore
   for (const [u, v] of wheels) {
     pen.line(at([...ring(u, v, 0.35, 26), [u + 0.35, v]]), 2.2);
     pen.line(at([...ring(u, v, 0.31, 22), [u + 0.31, v]]), 0.5);

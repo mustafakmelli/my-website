@@ -9,17 +9,17 @@ const MOST = 4;
 /** One pot can keep up with this many waiting cups. */
 const EACH = 3;
 
-/** Cups wait in a queue. More pots come when it grows, and they leave when it is empty. */
+/** Pots come when cups wait, more of them for a longer queue. When every cup is full, all of them leave. */
 export class Coffee {
   waiting = 0;
   done = 0;
-  pots: Pot[] = [{ ready: 1, busy: 0 }];
+  pots: Pot[] = [];
   /** The most pots that worked on these orders. */
-  most = 1;
+  most = 0;
   private idle = 0;
 
   order(cups: number) {
-    if (!this.working) [this.done, this.most] = [0, 1];
+    if (!this.pots.length) [this.done, this.most] = [0, 0];
     this.waiting += cups;
   }
 
@@ -30,11 +30,11 @@ export class Coffee {
   /** Moves time forward. Returns how many cups were filled. */
   step(seconds: number) {
     let filled = 0;
-    const wanted = Math.min(MOST, Math.max(1, Math.ceil(this.waiting / EACH)));
+    const wanted = Math.min(MOST, Math.ceil(this.waiting / EACH));
     if (this.pots.length < wanted && this.pots.every((pot) => pot.ready > 0.45)) this.pots.push({ ready: 0, busy: 0 });
     this.most = Math.max(this.most, this.pots.length);
     this.idle = this.working ? 0 : this.idle + seconds;
-    if (this.idle > 0.8 && this.pots.length > 1) {
+    if (this.idle > 0.8 && this.pots.length) {
       const last = this.pots[this.pots.length - 1];
       last.ready -= seconds * 2.4;
       if (last.ready <= 0) this.pots.pop();

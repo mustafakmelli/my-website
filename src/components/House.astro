@@ -81,7 +81,7 @@ const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjuncti
         <div data-scene={i + 1} class="shell sticky top-0 flex h-svh items-end pb-[4.6rem] lg:items-center lg:pb-0">
           <div class="note max-w-[24rem] bg-white p-5 max-sm:text-[15.5px] max-sm:leading-snug sm:p-8">
             <h2 class="text-[clamp(1.7rem,3.2vw,2.8rem)]">{title}</h2>
-            <p class="mt-2 sm:mt-3">{text}</p>
+            <p class="mt-2 text-pretty sm:mt-3">{text}</p>
             <p class="mt-2 font-semibold text-[#1d6170] sm:mt-3">{listOf(tools)}</p>
             {game && <PatternCard />}
             {action && (

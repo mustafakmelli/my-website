@@ -401,7 +401,10 @@ export const openHouse = (root: HTMLElement) => {
     hear((sound, now) => sound.jar(now));
     out = playing ? 0 : 1;
     const shelf = ['bottom', 'second', 'third', 'top'][Math.floor(index / 6)];
-    say('find', `Found the ${jars[index].name}: ${shelf} shelf, jar ${(index % 6) + 1}.`);
+    say(
+      'find',
+      `Found the ${jars[index].name}: ${shelf} shelf, jar ${(index % 6) + 1}. Opened 1 jar, not ${jars.length}.`
+    );
   };
   press('find', () => choose((chosen + 1 + Math.floor(Math.random() * (jars.length - 1))) % jars.length));
 
@@ -503,26 +506,27 @@ export const openHouse = (root: HTMLElement) => {
     if (coffee.waiting > 7) return say('order', 'The counter is full. Let the pots catch up.');
     coffee.order(cups);
     serving += cups;
-    say('order', `${serving} cups wait in the queue. More pots go on the fire.`);
+    say('order', `${serving} guests are here. The coffee pots appear on the fire.`);
     if (playing) return;
-    while (coffee.working) coffee.step(0.05);
+    do coffee.step(0.05);
+    while (coffee.pots.length);
     served();
   });
   const served = () => {
-    say('order', `All ${serving} cups are full. At most ${coffee.most} pots worked, and now one is enough again.`);
+    say('order', `${coffee.most} pots came, filled all ${serving} cups and left. The fire is out.`);
     serving = 0;
   };
   const serve = (seconds: number) => {
     const filled = coffee.step(seconds);
     if (filled) hear((sound, now) => sound.cup(now));
-    if (serving && !coffee.working) served();
+    if (serving && !coffee.pots.length) served();
   };
 
   press('glass', () => {
     const now = (glass.now + 1) % sets.length;
     glass = { now, before: glass.now, part: playing ? 0 : 1 };
     hear((sound, at) => sound.glass(at));
-    say('glass', `One change: ${sets[now].name}. All 5 windows followed.`);
+    say('glass', '1 change, 5 windows updated.');
   });
 
   press('clap', () => {

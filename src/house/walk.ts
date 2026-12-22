@@ -105,7 +105,7 @@ export const cameraAt = (scene: number, wide: number, high: number, aside: reado
     ],
     tilt: along(scene, (stop) => stop.tilt),
     turn: turn + aside[0] * 0.012,
-    zoom: Math.min(high * 1.05, wide * (tall ? along(scene, (stop) => stop.tall) : 0.8)),
+    zoom: Math.min(high * (tall ? 0.78 : 1.05), wide * (tall ? along(scene, (stop) => stop.tall) : 0.8)),
     centre: [
       wide * (tall ? 0.5 : along(scene, (stop) => stop.middle[0])),
       high * along(scene, (stop) => stop.middle[tall ? 2 : 1]),

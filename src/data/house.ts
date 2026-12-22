@@ -14,16 +14,16 @@ export const notes = [
   },
   {
     room: 'the kitchen',
-    title: 'Guests are coming',
-    text: 'Cups wait in a queue. When it grows, more pots go on the fire, and later they leave again. My services grow and shrink the same way.',
-    tools: ['AWS', 'Docker', 'Kubernetes'],
-    action: { name: 'order', label: 'Pour 8 more cups' },
+    title: 'No guests, no fire',
+    text: 'When guests come, coffee pots appear. When they leave, the fire goes out. I build serverless systems that work the same way, so nothing runs when nobody needs it.',
+    tools: ['AWS Lambda', 'API Gateway', 'DynamoDB'],
+    action: { name: 'order', label: '8 guests arrive' },
   },
   {
     room: 'the pantry',
     title: 'Every jar has its place',
-    text: 'Anyone in the family can find the olives. I design databases and APIs with the same care.',
-    tools: ['PostgreSQL', 'Ruby on Rails', 'Node.js', '.NET', 'Go'],
+    text: 'Nobody opens 24 jars to find the olives. I design databases the same way: with the right index, the answer is found straight away.',
+    tools: ['PostgreSQL', 'data modelling', 'indexing'],
     action: { name: 'find', label: 'Find a jar' },
   },
   {
@@ -43,15 +43,15 @@ export const notes = [
   {
     room: 'the glass room',
     title: 'Change it once',
-    text: 'All five windows use the same pieces of glass. I built a shared React library that way: change a part once, and every page follows.',
-    tools: ['React', 'Storybook', 'Testing Library'],
+    text: 'All five windows share the same colours. I built a React component library that works the same way: change a colour once, and every app that uses it follows.',
+    tools: ['Design tokens', 'reusable components', 'Storybook'],
     action: { name: 'glass', label: 'Change the glass' },
   },
   {
     room: 'the roof',
     title: 'Clap, and they come back',
-    text: 'No pigeon is in charge, but the flock always finds its shape again. I build systems that recover the same way.',
-    tools: ['Terraform', 'Datadog'],
+    text: 'A loud noise scatters the pigeons, but the flock always comes back together. I build systems that do the same, and from up here I can see when something goes wrong.',
+    tools: ['Docker', 'AWS ECS', 'CloudWatch', 'Datadog'],
     action: { name: 'clap', label: 'Clap' },
   },
 ];
