@@ -1,0 +1,96 @@
+---
+import { parts } from '../data/resume';
+
+const control =
+  'min-h-11 rounded-full px-5 text-base font-semibold max-sm:px-3.5 max-[23.5rem]:px-3 max-[23.5rem]:text-[15px]';
+---
+
+<section id="system" class="bg-band text-band-ink relative" aria-label="A working model of an event-driven system">
+  <div class="sticky top-0 h-svh overflow-hidden">
+    <canvas class="absolute inset-0 size-full opacity-0 transition-opacity duration-700" aria-hidden="true"></canvas>
+    <div aria-hidden="true">
+      {parts.map((part) => (
+        <span
+          data-label={part.view}
+          class="text-coal absolute top-0 left-0 rounded-full bg-white px-3 py-1 text-sm font-semibold whitespace-nowrap opacity-0 max-sm:px-2 max-sm:text-[13px]"
+        >
+          {part.label}
+        </span>
+      ))}
+    </div>
+    <div class="controls shell absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pb-5 sm:pb-7">
+      <p data-status role="status" class="min-h-7 w-full text-base font-medium"></p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-action="burst" class:list={[control, 'bg-sun text-coal hover:brightness-95']}>
+          Send 30 events
+        </button>
+        <button type="button" data-action="break" class:list={[control, 'bg-white/15 hover:bg-white/25']}>
+          Break a service
+        </button>
+        <button
+          type="button"
+          data-action="pause"
+          aria-label="Pause the animation"
+          class="group grid size-11 place-items-center rounded-full bg-white/15 hover:bg-white/25"
+        >
+          <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
+            <path class="group-data-paused:hidden" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+            <path class="hidden group-data-paused:block" d="M8 5l11 7-11 7z"></path>
+          </svg>
+        </button>
+      </div>
+      <dl class="flex gap-6 text-[15px] tabular-nums">
+        {[
+          ['waiting', 'Waiting'],
+          ['services', 'Services'],
+          ['done', 'Done'],
+        ].map(([name, label]) => (
+          <div class="flex items-baseline gap-2">
+            <dt>{label}</dt>
+            <dd data-count={name} class="min-w-[2ch] text-xl font-bold">
+              0
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <div class="pointer-events-none relative -mt-[100svh]">
+    <div class="shell h-svh pt-24 lg:pt-[max(5.5rem,11vh)] [&_a]:pointer-events-auto">
+      <div data-intro>
+        <slot />
+      </div>
+    </div>
+    {parts.map((part) => (
+      <div data-view={part.view} class="shell flex h-svh items-end pb-44 lg:items-center lg:pb-0">
+        <div class="panel text-coal w-full max-w-[25rem] rounded-2xl bg-white p-6 sm:p-9">
+          <h2 class="text-[clamp(1.7rem,3vw,2.5rem)]">{part.title}</h2>
+          <p class="mt-3 text-[1.1rem]">{part.text}</p>
+          <ul class="mt-5 flex flex-wrap gap-2" aria-label="Tools I use for this">
+            {part.tools.map((tool) => (
+              <li class="rounded-full bg-[#e4e7ff] px-3 py-1 text-base font-medium">{tool}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { startSystem } from '../system/start';
+
+  const root = document.getElementById('system');
+  // A phone on its side is too short for the model, so it gets the text alone until it is turned.
+  const tallEnough = matchMedia('(min-height: 500px)');
+  // Without WebGL the text still tells the story, and the controls stay hidden.
+  const start = () => {
+    if (root && tallEnough.matches) {
+      tallEnough.removeEventListener('change', start);
+      startSystem(root).catch((error) => console.warn('The 3D model could not start.', error));
+    }
+  };
+  tallEnough.addEventListener('change', start);
+  start();
+</script>

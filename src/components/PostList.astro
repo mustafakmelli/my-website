@@ -13,19 +13,23 @@ const { posts, heading: Heading = 'h3' } = Astro.props;
 
 <ul class="divide-line border-line divide-y border-y">
   {posts.map((post) => (
-    <li class="group relative grid grid-cols-[minmax(0,1fr)_6rem] gap-x-5 py-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:gap-x-8">
+    <li class="reveal group relative grid grid-cols-[minmax(0,1fr)_6rem] gap-x-5 py-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:gap-x-8">
       <div>
-        <Heading class="text-[1.2rem] sm:text-[1.35rem]">
+        <Heading class="text-[1.2rem] sm:text-[1.6rem]">
           <a href={postUrl(post)} class="underline-offset-4 group-hover:underline after:absolute after:inset-0">
             {post.data.title}
           </a>
         </Heading>
-        <p class="text-soft mt-2 line-clamp-2 max-w-[62ch] text-base max-sm:hidden">{post.data.description}</p>
         <p class="text-soft mt-2 text-[15px]">
           <FormattedDate date={post.data.pubDate} /> in {post.data.categories[0]}
         </p>
       </div>
-      <Cover post={post} widths={[200, 360]} sizes="(min-width: 640px) 176px, 96px" />
+      <Cover
+        post={post}
+        widths={[200, 360]}
+        sizes="(min-width: 640px) 176px, 96px"
+        class="transition-transform duration-300 group-hover:scale-105"
+      />
     </li>
   ))}
 </ul>
