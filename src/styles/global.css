@@ -105,6 +105,27 @@
   rotate: -1.2deg;
 }
 
+/* A phone on its side is too short for the drawing, so the notes follow each other as plain text. */
+@media (max-height: 519px) {
+  #house,
+  #house > :last-child,
+  #house > :last-child > * {
+    position: static;
+    height: auto;
+  }
+  #house > :first-child,
+  #house [data-action] {
+    display: none;
+  }
+  #house > :last-child {
+    background: var(--band);
+    padding-block: 5rem 1.5rem;
+  }
+  #house > :last-child > * {
+    padding-block: 0 1.5rem;
+  }
+}
+
 /* Text that moves with the scroll. Browsers without support simply show it. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

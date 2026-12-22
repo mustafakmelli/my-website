@@ -1,19 +1,24 @@
-import { courtyard, day, drift, night, type Petal, POOL, street, surface } from './house';
+import { courtyard } from './courtyard';
+import { Flock } from './flock';
+import { Backgammon, type Move } from './game';
+import { guest } from './guest';
+import { jarMiddle, jars, pantry } from './pantry';
 import { type Camera, Pen, type Point } from './pen';
+import { drift, type Petal, POOL, surface } from './pool';
+import { pigeons, roof } from './roof';
+import { day, night } from './shapes';
+import { street } from './street';
+import { glide, walk } from './walk';
 import { Water } from './water';
 
-type Stop = { at: Point; tilt: number; open: number };
-
-/** Where the visitor stands at each step of the walk: on the street, at the door, in the courtyard, by the pool. */
-const walk: Stop[] = [
-  { at: [0, 1.65, 6.6], tilt: 0, open: 0 },
-  { at: [0, 1.65, 0.6], tilt: 0.02, open: 1 },
-  { at: [0, 1.8, -0.9], tilt: 0.08, open: 1 },
-  { at: [0, 2.35, -3.4], tilt: 0.4, open: 1 },
-];
-
-const smooth = (t: number) => t * t * (3 - 2 * t);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+/** 0 before `from`, 1 after `to`, and smooth in between. */
+const ease = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+const pages = walk.map((stop) => stop.page);
+const rests = walk.map((stop) => Boolean(stop.rest));
 
 /** Draws the house and connects it to scrolling, touch, theme and visibility. */
 export const openHouse = (root: HTMLElement) => {
@@ -24,7 +29,7 @@ export const openHouse = (root: HTMLElement) => {
   const outdoors = document.createElement('canvas').getContext('2d')!;
   const drawing = new Pen(paper);
   const front = new Pen(outdoors);
-  const pool = new Pen(screen);
+  const live = new Pen(screen);
   const water = new Water();
   const petals: Petal[] = Array.from({ length: 9 }, (_, i) => ({
     u: Math.cos(i * 2.4) * (0.35 + (i % 4) * 0.13),
@@ -46,38 +51,42 @@ export const openHouse = (root: HTMLElement) => {
   let wide = 0;
   let high = 0;
 
-  const camera = (): { camera: Camera; open: number } => {
-    const progress = Math.min(Math.max(-root.getBoundingClientRect().top / innerHeight, 0), walk.length - 1);
-    const from = Math.min(Math.floor(progress), walk.length - 2);
-    const part = smooth(progress - from);
-    const [a, b] = [walk[from], walk[from + 1]];
+  const flock = new Flock(64, [1.5, 13.4, -31]);
+  for (let i = 0; i < 160; i++) flock.step(0.05);
+  const game = new Backgammon();
+  let dice: number[] = [];
+  let moves: Move[] = [];
+  let moving = 0;
+  let rolls = 0;
+  let chosen = -1;
+  let out = 0;
+
+  const pageNow = () => Math.min(Math.max(-root.getBoundingClientRect().top / innerHeight, 0), pages[pages.length - 1]);
+  const camera = (page: number): Camera => {
+    const along = (pick: (stop: (typeof walk)[number]) => number) => glide(pages, walk.map(pick), rests, page);
     const tall = high > wide;
-    // On the street the door stands beside the words, or below them on a tall screen.
-    const outside = Math.max(0, 1 - progress);
-    const aside = smooth(outside);
-    const zoom = Math.min(high * 1.05, wide * (tall ? 1.7 : 0.8));
-    const inside = Math.max(0, progress - 1);
     return {
-      open: mix(a.open, b.open, Math.min(1, part * 1.7)),
-      camera: {
-        at: [0, mix(a.at[1], b.at[1], part), mix(a.at[2], b.at[2], part)],
-        tilt: mix(a.tilt, b.tilt, part),
-        zoom,
-        centre: [
-          wide * (0.5 + (tall ? 0 : 0.21 * aside + 0.1 * Math.min(1, inside))),
-          high * (tall ? mix(0.42, 0.72, aside) : mix(0.5, 0.66, aside)),
-        ],
-      },
+      at: [along((stop) => stop.at[0]), along((stop) => stop.at[1]), along((stop) => stop.at[2])],
+      tilt: along((stop) => stop.tilt),
+      zoom: Math.min(high * 1.05, wide * (tall ? along((stop) => stop.tall) : 0.8)),
+      centre: [
+        wide * (tall ? 0.5 : along((stop) => stop.middle[0])),
+        high * along((stop) => stop.middle[tall ? 2 : 1]),
+      ],
     };
   };
 
   const draw = () => {
-    const now = camera();
+    const page = pageNow();
     const colors = document.documentElement.classList.contains('dark') ? night : day;
-    drawing.camera = front.camera = pool.camera = now.camera;
-    drawing.ink = front.ink = pool.ink = colors.ink;
+    const now = camera(page);
+    drawing.camera = front.camera = live.camera = now;
+    drawing.ink = front.ink = live.ink = colors.ink;
+    const open = ease(0, 0.6, page);
+    const [, eye, z] = now.at;
+    const outside = z > 0.15;
     const wanted = playing ? Math.floor(time * 6) : 0;
-    const key = `${JSON.stringify(now)}${colors.ink}${wide}${high}`;
+    const key = [page, colors.ink, wide, high, chosen, out > 0.99, moves.length, game.turn, rolls].join();
     if (wanted !== sheet || key !== drawnAt) {
       sheet = wanted;
       drawnAt = key;
@@ -87,15 +96,43 @@ export const openHouse = (root: HTMLElement) => {
       }
       paper.fillStyle = colors.shade;
       paper.fillRect(0, 0, wide, high);
-      if (now.open > 0.01) courtyard(drawing, colors, time, look);
+      if (eye > 3.2) roof(drawing, colors, time, look, ease(3.4, 8.5, eye));
+      if (open > 0.01)
+        courtyard(drawing, colors, time, look, {
+          door: ease(3.35, 4, page) * (1 - ease(4.9, 5.4, page)),
+          guest: () => {
+            const move = moves[0];
+            guest(drawing, colors, time, look, shown, dice, move && { move, part: ease(0, 1, moving) });
+          },
+          pantry: () => {
+            if (page > 3.3 && page < 5.5) pantry(drawing, colors, time, look, chosen, ease(0, 1, out));
+          },
+        });
       outdoors.clearRect(0, 0, wide, high);
-      if (now.camera.at[2] > 0.15) street(front, colors, now.open);
+      if (outside) street(front, colors, open);
     }
     screen.drawImage(paper.canvas, 0, 0);
-    pool.sheet = sheet % 3;
-    pool.begin();
-    if (now.open > 0.01) surface(pool, colors, water, petals, time);
-    screen.drawImage(outdoors.canvas, 0, 0);
+    live.sheet = sheet % 3;
+    live.begin();
+    if (open > 0.01 && z > POOL.z - 0.5) surface(live, colors, water, petals, time);
+    if (eye > 5) {
+      // The birds fly behind the walls until the visitor is above them
+      screen.save();
+      screen.beginPath();
+      const wall = live.spot([0, 6.95, -19.7]);
+      screen.rect(0, 0, wide, wall ? wall.y : high);
+      screen.clip();
+      pigeons(live, colors, flock);
+      screen.restore();
+    }
+    if (outside) screen.drawImage(outdoors.canvas, 0, 0);
+  };
+
+  /** The game already knows the result of a roll. The board shows it one checker at a time. */
+  let shown = new Backgammon();
+  const land = () => {
+    moves.shift();
+    if (moves.length) shown.play(moves[0]);
   };
 
   const loop = (now: number) => {
@@ -109,6 +146,15 @@ export const openHouse = (root: HTMLElement) => {
     }
     water.advance(seconds);
     drift(petals, water, seconds);
+    if (pageNow() > 6) flock.step(seconds);
+    if (chosen >= 0) out = Math.min(1, out + seconds * 2.2);
+    if (moves.length) {
+      moving += seconds * 1.9;
+      if (moving >= 1) {
+        moving = 0;
+        land();
+      }
+    }
     draw();
     frame = requestAnimationFrame(loop);
   };
@@ -143,8 +189,8 @@ export const openHouse = (root: HTMLElement) => {
     const edge = canvas.getBoundingClientRect();
     const ratio = wide / edge.width;
     look = Math.max(-1, Math.min(1, (event.clientX / innerWidth) * 2 - 1));
-    const spot = pool.ground((event.clientX - edge.left) * ratio, (event.clientY - edge.top) * ratio, POOL.level);
-    if (!spot || pool.camera.at[2] > 0.15) return;
+    const spot = live.ground((event.clientX - edge.left) * ratio, (event.clientY - edge.top) * ratio, POOL.level);
+    if (!spot || live.camera.at[2] > 0.15 || live.camera.at[2] < POOL.z) return;
     const place = (point: Point) => [(point[0] - POOL.x) / POOL.radius, (point[2] - POOL.z) / POOL.radius];
     const [u, v] = place(spot);
     const [oldU, oldV] = place(from ?? spot);
@@ -171,6 +217,64 @@ export const openHouse = (root: HTMLElement) => {
   const enter = root.querySelector<HTMLButtonElement>('[data-action=enter]')!;
   enter.addEventListener('click', () => {
     scrollTo({ top: root.offsetTop + innerHeight * 2, behavior: calm ? 'auto' : 'smooth' });
+  });
+
+  const say = (name: string, text: string) => (root.querySelector(`[data-said=${name}]`)!.textContent = text);
+  const press = (name: string, action: () => void) =>
+    root.querySelector(`[data-action=${name}]`)!.addEventListener('click', () => {
+      action();
+      if (!playing) draw();
+    });
+
+  const choose = (index: number) => {
+    chosen = index;
+    out = playing ? 0 : 1;
+    const shelf = ['bottom', 'second', 'third', 'top'][Math.floor(index / 6)];
+    say('find', `Found the ${jars[index].name}: ${shelf} shelf, jar ${(index % 6) + 1}.`);
+  };
+  press('find', () => choose((chosen + 1 + Math.floor(Math.random() * (jars.length - 1))) % jars.length));
+
+  press('roll', () => {
+    if (moves.length) return;
+    if (game.off[1] === 15 || game.off[-1] === 15) {
+      game.reset();
+      shown = new Backgammon();
+    }
+    rolls++;
+    const { dice: rolled, played, seen, side, won } = game.roll();
+    dice = rolled;
+    const who = side === 1 ? 'White' : 'Green';
+    if (playing) {
+      moves = [...played];
+      moving = 0;
+      if (moves.length) shown.play(moves[0]);
+    } else for (const move of played) shown.play(move);
+    const result = won ? 'and won the game' : played.length ? `and played ${played.length}` : 'but none was possible';
+    const looked = seen === 1 ? '1 move' : `${seen} moves`;
+    say(
+      'roll',
+      `${who} rolled ${rolled.join(' and ')}. The agent ${seen ? `checked ${looked} ` : 'looked for a move, '}${result}.`
+    );
+  });
+
+  press('clap', () => {
+    flock.scare();
+    if (!playing) for (let i = 0; i < 20; i++) flock.step(0.05);
+    say('clap', 'They scatter, and then they find each other.');
+  });
+
+  canvas.addEventListener('click', (event) => {
+    if (Math.abs(pageNow() - 4.4) > 0.35) return;
+    const edge = canvas.getBoundingClientRect();
+    const ratio = wide / edge.width;
+    const [x, y] = [(event.clientX - edge.left) * ratio, (event.clientY - edge.top) * ratio];
+    const index = jars.findIndex((_, i) => {
+      const spot = live.spot(jarMiddle(i));
+      return spot && Math.abs(spot.x - x) < spot.scale * 0.22 && Math.abs(spot.y - y) < spot.scale * 0.27;
+    });
+    if (index < 0) return;
+    choose(index);
+    if (!playing) draw();
   });
 
   resize();
