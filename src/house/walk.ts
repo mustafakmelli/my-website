@@ -23,8 +23,10 @@ export const walk: readonly Stop[] = [
   { page: 4.4, at: [4, 1.75, -13.15], tilt: 0.06, middle: [0.7, 0.5, 0.31], tall: 1.1, rest: true },
   { page: 5, at: [2.4, 2.1, -9.6], tilt: 0.16, middle: [0.55, 0.5, 0.42], tall: 1.4 },
   { page: 5.7, at: [0, 2.25, -12.3], tilt: 0.62, middle: [0.64, 0.52, 0.27], tall: 1.02, rest: true },
-  { page: 6.2, at: [0, 3.4, -10.6], tilt: 0.15, middle: [0.55, 0.5, 0.42], tall: 1.4 },
-  { page: 7.2, at: [0, 9.3, -10.2], tilt: 0.02, middle: [0.6, 0.55, 0.33], tall: 1.3, rest: true },
+  { page: 6.35, at: [-2.3, 2, -10.5], tilt: 0.2, middle: [0.55, 0.5, 0.42], tall: 1.4 },
+  { page: 7, at: [-4, 1.75, -12.95], tilt: 0.04, middle: [0.68, 0.53, 0.25], tall: 1.25, rest: true },
+  { page: 7.6, at: [-1.6, 3.2, -10.2], tilt: 0.15, middle: [0.55, 0.5, 0.42], tall: 1.4 },
+  { page: 8.6, at: [0, 9.3, -10.2], tilt: 0.02, middle: [0.6, 0.55, 0.33], tall: 1.3, rest: true },
 ];
 
 /** A smooth value between the stops. It never overshoots, and it stands still where the visitor rests. */

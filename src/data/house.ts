@@ -27,7 +27,14 @@ export const notes = [
     action: { name: 'roll', label: 'Roll the dice' },
   },
   {
-    page: 7.2,
+    page: 7,
+    title: 'Pattern first',
+    text: 'Damask cloth is named after Damascus, and its pattern comes before the weaving. I build with AI the same way: first the spec, then the code. I spoke about it at the Syria Tech Meetup.',
+    tools: ['Spec-driven development'],
+    game: true,
+  },
+  {
+    page: 8.6,
     title: 'Clap, and they come back',
     text: 'No pigeon is in charge, but the flock always finds its shape again. I build systems that recover the same way.',
     tools: ['Docker', 'Kubernetes', 'Terraform', 'Datadog'],

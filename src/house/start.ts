@@ -2,6 +2,7 @@ import { courtyard } from './courtyard';
 import { Flock } from './flock';
 import { Backgammon, type Move } from './game';
 import { guest } from './guest';
+import { Loom, ROWS, SIZE } from './loom';
 import { jarMiddle, jars, pantry } from './pantry';
 import { type Camera, Pen, type Point } from './pen';
 import { drift, type Petal, POOL, surface } from './pool';
@@ -10,6 +11,7 @@ import { day, night } from './shapes';
 import { street } from './street';
 import { glide, walk } from './walk';
 import { Water } from './water';
+import { type Cloth, workshop } from './workshop';
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 before `from`, 1 after `to`, and smooth in between. */
@@ -61,6 +63,12 @@ export const openHouse = (root: HTMLElement) => {
   let chosen = -1;
   let out = 0;
 
+  const loom = new Loom();
+  let cloth: Cloth = { rows: [], wild: false };
+  let woven = 0;
+  let weaving = false;
+  let marks = 0;
+
   const pageNow = () => Math.min(Math.max(-root.getBoundingClientRect().top / innerHeight, 0), pages[pages.length - 1]);
   const camera = (page: number): Camera => {
     const along = (pick: (stop: (typeof walk)[number]) => number) => glide(pages, walk.map(pick), rests, page);
@@ -86,7 +94,20 @@ export const openHouse = (root: HTMLElement) => {
     const [, eye, z] = now.at;
     const outside = z > 0.15;
     const wanted = playing ? Math.floor(time * 6) : 0;
-    const key = [page, colors.ink, wide, high, chosen, out > 0.99, moves.length, game.turn, rolls].join();
+    const key = [
+      page,
+      colors.ink,
+      wide,
+      high,
+      chosen,
+      out > 0.99,
+      moves.length,
+      game.turn,
+      rolls,
+      marks,
+      loom.finished,
+      woven,
+    ].join();
     if (wanted !== sheet || key !== drawnAt) {
       sheet = wanted;
       drawnAt = key;
@@ -99,10 +120,16 @@ export const openHouse = (root: HTMLElement) => {
       if (eye > 3.2) roof(drawing, colors, time, look, ease(3.4, 8.5, eye));
       if (open > 0.01)
         courtyard(drawing, colors, time, look, {
-          door: ease(3.35, 4, page) * (1 - ease(4.9, 5.4, page)),
+          doors: {
+            pantry: ease(3.35, 4, page) * (1 - ease(4.9, 5.4, page)),
+            workshop: ease(6, 6.65, page) * (1 - ease(7.5, 8, page)),
+          },
           guest: () => {
             const move = moves[0];
             guest(drawing, colors, time, look, shown, dice, move && { move, part: ease(0, 1, moving) });
+          },
+          workshop: () => {
+            if (page > 5.95 && page < 8.1) workshop(drawing, colors, time, look, loom, cloth, woven);
           },
           pantry: () => {
             if (page > 3.3 && page < 5.5) pantry(drawing, colors, time, look, chosen, ease(0, 1, out));
@@ -146,8 +173,12 @@ export const openHouse = (root: HTMLElement) => {
     }
     water.advance(seconds);
     drift(petals, water, seconds);
-    if (pageNow() > 6) flock.step(seconds);
+    if (pageNow() > 7.5) flock.step(seconds);
     if (chosen >= 0) out = Math.min(1, out + seconds * 2.2);
+    if (weaving) {
+      woven = Math.min(ROWS, woven + seconds * 6);
+      if (woven === ROWS) finish();
+    }
     if (moves.length) {
       moving += seconds * 1.9;
       if (moving >= 1) {
@@ -256,6 +287,74 @@ export const openHouse = (root: HTMLElement) => {
       `${who} rolled ${rolled.join(' and ')}. The agent ${seen ? `checked ${looked} ` : 'looked for a move, '}${result}.`
     );
   });
+
+  const holes = [...root.querySelectorAll<HTMLButtonElement>('[data-hole]')];
+  const swatches = [...root.querySelectorAll<SVGRectElement>('[data-wanted] rect')];
+  const weaveButton = root.querySelector<HTMLButtonElement>('[data-action=weave]')!;
+  /** The order is finished, and the next one has not been taken yet. */
+  let waiting = false;
+  const showCard = (wrong: readonly number[]) => {
+    const wanted = loom.wanted;
+    holes.forEach((hole, i) => {
+      const [row, column] = [Math.floor(i / SIZE), i % SIZE];
+      hole.setAttribute('aria-pressed', String(loom.card[row][column]));
+      hole.toggleAttribute('data-wrong', wrong.includes(row + 1));
+    });
+    swatches.forEach((stitch, i) => (stitch.style.opacity = wanted[Math.floor(i / SIZE)][i % SIZE] ? '1' : '0'));
+    root.querySelector('[data-order]')!.textContent = `The order: ${loom.order.name}`;
+    marks++;
+  };
+  const list = (rows: readonly number[]) => new Intl.ListFormat('en').format(rows.map(String));
+  const missingRows = () => `Rows ${list(loom.mistakes())} of the card are empty. Copy them from the order.`;
+  /** The cloth is ready, so compare it with the order. */
+  const finish = () => {
+    weaving = false;
+    const wrong = loom.mistakes();
+    if (cloth.wild)
+      say('weave', `The loom had to guess. ${loom.matching(cloth.rows)} of ${ROWS} rows match the order.`);
+    else if (wrong.length) {
+      say(
+        'weave',
+        `Row${wrong.length > 1 ? 's' : ''} ${list(wrong)} did not match the order. Fix the card and try again.`
+      );
+      showCard(wrong);
+    } else {
+      say('weave', `All ${ROWS} rows match the order. It now hangs on the loom.`);
+      loom.finished++;
+      weaveButton.textContent = 'Next';
+      waiting = true;
+    }
+  };
+  const weave = (wild: boolean) => {
+    if (weaving) return;
+    if (waiting && !wild) {
+      weaveButton.textContent = 'Weave';
+      waiting = false;
+      loom.takeOrder();
+      [woven, cloth] = [0, { rows: [], wild: false }];
+      showCard([]);
+      say('weave', missingRows());
+      return;
+    }
+    cloth = { rows: wild ? loom.guess() : loom.weave(), wild };
+    showCard([]);
+    woven = playing ? 0.01 : ROWS;
+    weaving = true;
+    say('weave', wild ? 'Weaving without a card.' : 'Weaving what the card says.');
+    if (!playing) finish();
+  };
+  press('weave', () => weave(false));
+  press('guess', () => weave(true));
+  holes.forEach((hole, i) =>
+    hole.addEventListener('click', () => {
+      if (weaving || waiting) return;
+      loom.mark(Math.floor(i / SIZE), i % SIZE);
+      showCard([]);
+      if (!playing) draw();
+    })
+  );
+  showCard([]);
+  say('weave', missingRows());
 
   press('clap', () => {
     flock.scare();

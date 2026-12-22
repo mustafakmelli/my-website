@@ -114,7 +114,8 @@
     height: auto;
   }
   #house > :first-child,
-  #house [data-action] {
+  #house [data-action],
+  #house .pattern {
     display: none;
   }
   #house > :last-child {

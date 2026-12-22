@@ -22,9 +22,16 @@ import {
 } from './shapes';
 
 export const PANTRY = { left: 3.5, right: 4.5 };
+const WORKSHOP = { left: -4.5, right: -3.5 };
 
 /** What stands behind the openings in the far wall. */
-export type Rooms = { guest: () => void; pantry: () => void; door: number };
+export type Rooms = {
+  guest: () => void;
+  pantry: () => void;
+  workshop: () => void;
+  /** How far each door is open, from 0 to 1. */
+  doors: { pantry: number; workshop: number };
+};
 
 /** Everything behind the door except the water. */
 export const courtyard = (pen: Pen, colors: Palette, time: number, look: number, rooms: Rooms) => {
@@ -91,13 +98,14 @@ export const courtyard = (pen: Pen, colors: Palette, time: number, look: number,
     rooms.guest();
   });
   through(box(PANTRY.left, 0, PANTRY.right, 2.3), rooms.pantry);
+  through(box(WORKSHOP.left, 0, WORKSHOP.right, 2.3), rooms.workshop);
 
   // The far wall, with the arch and the pantry door cut out of it
   context.save();
   context.beginPath();
   pen.path(back(box(-WIDE, 0, WIDE, HIGH)));
   pen.path(back([...mouth].reverse()));
-  pen.path(back(box(PANTRY.left, 0, PANTRY.right, 2.3)));
+  for (const { left, right } of [PANTRY, WORKSHOP]) pen.path(back(box(left, 0, right, 2.3)));
   context.clip('evenodd');
   pen.wash(back(box(-WIDE, 0, WIDE, HIGH)), colors.plaster, 0);
   stripes(pen, colors, back, -WIDE, WIDE, 4.2, 21);
@@ -112,27 +120,33 @@ export const courtyard = (pen: Pen, colors: Palette, time: number, look: number,
     );
   }
   pen.line(back(mouth), 1.2);
-  pen.line(back([...box(PANTRY.left, 0, PANTRY.right, 2.3), [PANTRY.left, 0]]), 1.1);
-  const doorLeaf = rooms.door * 1.9;
-  const swing: Onto = (points) =>
-    points.map(([u, v]): Point => [PANTRY.right - u * Math.cos(doorLeaf), v, DEEP - u * Math.sin(doorLeaf)]);
-  pen.shape(swing(box(0, 0, 1, 2.3)), colors.wood, 0.9);
-  pen.line(
-    swing([
-      [0.5, 0],
-      [0.5, 2.3],
-    ]),
-    0.6
-  );
-  for (const v of [0.3, 1.9])
+  // Each door swings into its room, on the hinge away from the guest room
+  const doors = [
+    { hinge: PANTRY.right, way: -1, open: rooms.doors.pantry, frame: PANTRY },
+    { hinge: WORKSHOP.left, way: 1, open: rooms.doors.workshop, frame: WORKSHOP },
+  ];
+  for (const { hinge, way, open, frame } of doors) {
+    pen.line(back([...box(frame.left, 0, frame.right, 2.3), [frame.left, 0]]), 1.1);
+    const swing: Onto = (points) =>
+      points.map(([u, v]): Point => [hinge + way * u * Math.cos(open * 1.9), v, DEEP - u * Math.sin(open * 1.9)]);
+    pen.shape(swing(box(0, 0, 1, 2.3)), colors.wood, 0.9);
     pen.line(
       swing([
-        [0, v],
-        [1, v],
+        [0.5, 0],
+        [0.5, 2.3],
       ]),
       0.6
     );
-  pen.shape(swing(ring(0.88, 1.1, 0.04, 7)), colors.lamp, 0.6);
+    for (const v of [0.3, 1.9])
+      pen.line(
+        swing([
+          [0, v],
+          [1, v],
+        ]),
+        0.6
+      );
+    pen.shape(swing(ring(0.88, 1.1, 0.04, 7)), colors.lamp, 0.6);
+  }
   for (const u of [-4, 4]) {
     pen.shape(back(arch(u, 2.9, 0.42, 3.5, 3.95)), colors.shade, 0.8);
     pen.shape(back(box(u - 0.45, 4.7, u + 0.45, 5.8)), colors.shade, 0.8);

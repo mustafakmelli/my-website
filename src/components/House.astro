@@ -1,10 +1,11 @@
 ---
 import { notes } from '../data/house';
+import PatternCard from './PatternCard.astro';
 
 const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(tools);
 ---
 
-<section id="house" class="relative h-[820svh]" aria-label="A walk into a house in Damascus">
+<section id="house" class="relative h-[960svh]" aria-label="A walk into a house in Damascus">
   <div class="sticky top-0 h-svh overflow-hidden bg-[#f2b48c] dark:bg-[#5a4a78]">
     <canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
     <button
@@ -34,7 +35,7 @@ const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjuncti
         Open the door
       </button>
     </div>
-    {notes.map(({ page, title, text, tools, action }) => (
+    {notes.map(({ page, title, text, tools, action, game }) => (
       <div
         class="shell absolute inset-x-0 flex h-svh items-end pb-[4.6rem] lg:items-center lg:pb-0"
         style={`top: ${page * 100}svh`}
@@ -43,6 +44,7 @@ const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjuncti
           <h2 class="text-[clamp(1.7rem,3.2vw,2.8rem)]">{title}</h2>
           <p class="mt-2 sm:mt-3">{text}</p>
           <p class="mt-2 font-semibold text-[#1d6170] sm:mt-3">{listOf(tools)}</p>
+          {game && <PatternCard />}
           {action && (
             <button
               type="button"
