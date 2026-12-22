@@ -32,14 +32,13 @@
     "@astrojs/mdx": "^8.2.1",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/readex-pro": "^5.3.1",
-    "@fontsource/rakkas": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/shantell-sans": "^5.3.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "sharp": "^0.35.6",
-    "tailwindcss": "^4.3.5",
-    "three": "^0.188.0"
+    "tailwindcss": "^4.3.5"
   },
   "engines": {
     "node": ">=24.x"
@@ -48,7 +47,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.188.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",

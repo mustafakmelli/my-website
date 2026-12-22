@@ -8,20 +8,15 @@ import Base from '../layouts/Base.astro';
 <Base
   title="About"
   type="profile"
-  description="Experience, certifications and education of Mustafa Kashoul Melli, a software engineer in Kuala Lumpur."
+  description="Experience, certifications and education of Mustafa Kashoul Melli, a software engineer."
 >
-  <div slot="band" class="stars">
+  <div slot="band">
     <div class="shell grid items-end gap-x-12 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <div class="pt-10 pb-10 md:self-center md:py-16">
-        <h1 class="text-[clamp(3rem,7vw,6rem)]">
-          <span lang="ar" dir="rtl">
-            مرحبا
-          </span>
-          , I'm Mustafa
-        </h1>
+        <h1 class="text-[clamp(3rem,7vw,6rem)]">Hi, I'm Mustafa</h1>
         <p class="mt-5 max-w-[42ch] text-[1.2rem]">
-          I'm a software engineer at SEEK in Kuala Lumpur, with more than six years of experience. I build scalable
-          systems and AI agents.
+          I'm a software engineer at SEEK, with more than six years of experience. I build scalable systems and AI
+          agents.
         </p>
       </div>
       <Image
@@ -41,13 +36,9 @@ import Base from '../layouts/Base.astro';
     <ol class="border-line mt-8 border-t">
       {experience.map((job) => (
         <li class="reveal border-line grid gap-x-10 gap-y-2 border-b py-7 md:grid-cols-[14rem_minmax(0,1fr)]">
-          <p class="text-soft">
-            {job.dates}
-            <br />
-            {job.place}
-          </p>
+          <p class="text-soft">{job.dates}</p>
           <div>
-            <h3 class="font-display text-[1.9rem] leading-none font-normal">{job.company}</h3>
+            <h3 class="font-display text-[1.9rem] leading-tight font-bold">{job.company}</h3>
             <p class="mt-2 max-w-[60ch]">{job.text}</p>
           </div>
         </li>

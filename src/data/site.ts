@@ -2,7 +2,7 @@ export const site = {
   name: 'Mustafa Kashoul Melli',
   title: 'Mustafa Kashoul Melli, software engineer',
   description:
-    'Mustafa Kashoul Melli is a full-stack software engineer at SEEK in Kuala Lumpur, building scalable backend systems and AI agents.',
+    'Mustafa Kashoul Melli is a full-stack software engineer at SEEK, building scalable backend systems and AI agents.',
   lang: 'en',
 };
 

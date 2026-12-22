@@ -1,6 +1,6 @@
 ---
 import PostList from '../components/PostList.astro';
-import System from '../components/System.astro';
+import House from '../components/House.astro';
 import { experience } from '../data/resume';
 import { site, social } from '../data/site';
 import Base from '../layouts/Base.astro';
@@ -19,20 +19,14 @@ const person = {
 ---
 
 <Base type="profile" overlay>
-  <System>
-    <h1 class="max-w-[13ch] text-[clamp(2.6rem,min(11.8vw,11.5vh),7rem)]">I build systems that keep running</h1>
-    <p class="mt-3 max-w-[62ch] text-base sm:text-[1.1rem]">
-      I'm Mustafa. I studied in Damascus and work in Kuala Lumpur, so this one runs between the two. You're already in
-      it.
-    </p>
-  </System>
+  <House />
 
   <section class="shell py-20 sm:py-28">
     <h2 class="section-title">Where I've worked</h2>
     <ol class="border-line mt-8 border-t">
       {experience.map((job) => (
         <li class="reveal border-line grid items-baseline gap-x-8 border-b py-5 grid-cols-[minmax(0,1fr)_auto]">
-          <h3 class="font-display text-[2rem] leading-none font-normal sm:text-[2.8rem]">{job.company}</h3>
+          <h3 class="font-display text-[2rem] leading-none font-bold sm:text-[2.4rem]">{job.company}</h3>
           <p class="text-soft">{job.dates}</p>
         </li>
       ))}

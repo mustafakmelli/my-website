@@ -1,0 +1,51 @@
+<section id="house" class="relative h-[400svh]" aria-label="A walk into a house in Damascus">
+  <div class="sticky top-0 h-svh overflow-hidden bg-[#f2b48c] dark:bg-[#5a4a78]">
+    <canvas class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <button
+      type="button"
+      data-action="pause"
+      aria-label="Pause the animation"
+      class="group absolute right-5 bottom-5 z-10 grid size-11 place-items-center rounded-full bg-[#1f2440] text-white"
+    >
+      <svg viewBox="0 0 24 24" class="size-5" fill="currentColor" aria-hidden="true">
+        <path class="group-data-paused:hidden" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+        <path class="hidden group-data-paused:block" d="M8 5l11 7-11 7z"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="pointer-events-none absolute inset-0 text-[#1f2440]">
+    <div class="shell h-svh pt-24 lg:pt-[17vh] dark:text-white">
+      <h1 class="max-w-[11ch] lg:max-w-[8ch] text-[clamp(2.7rem,min(11vw,12.5vh),7.2rem)]">The good part is inside</h1>
+      <p class="mt-4 max-w-[34ch] text-[1.05rem] sm:text-xl">
+        Old houses in Damascus show the street a plain wall and a door. I'm Mustafa, a software engineer, and my work is
+        like that too.
+      </p>
+      <button
+        type="button"
+        data-action="enter"
+        class="pointer-events-auto mt-6 min-h-12 rounded-full bg-[#1f2440] px-6 text-lg font-semibold text-white dark:bg-[#ffd35c] dark:text-[#1f2440]"
+      >
+        Open the door
+      </button>
+    </div>
+    <div class="h-svh"></div>
+    <div class="h-svh"></div>
+    <div class="shell flex h-svh items-end pb-20 lg:items-center lg:pb-0">
+      <div class="note max-w-[23rem] bg-white p-6 sm:p-8">
+        <h2 class="text-[clamp(2rem,3.4vw,2.9rem)]">Go on, touch the water</h2>
+        <p class="mt-3">
+          One touch reaches every side of the pool. I build systems that work this way: something happens once, and
+          every part that needs to know hears about it.
+        </p>
+        <p class="mt-3 font-semibold text-[#1d6170]">Kafka, EventBridge and AWS</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { openHouse } from '../house/start';
+
+  const root = document.getElementById('house');
+  if (root) openHouse(root);
+</script>

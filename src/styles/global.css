@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource/rakkas/index.css';
-@import '@fontsource-variable/readex-pro/index.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/shantell-sans/full.css';
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,29 +8,25 @@
 :root {
   color-scheme: light;
   --paper: #ffffff;
-  --ink: #1d1b23;
+  --ink: #1f2440;
   --soft: #55615f;
   --line: #d3dedb;
-  --band: #0e6f69;
-  --band-ink: #ffffff;
-  --link: #0e6f69;
-  --floor: #f3e2c4;
-  --lane: #e9d3aa;
-  --basalt: #24222b;
-  --stone: #f4ead6;
+  --band: #f2b48c;
+  --band-ink: #1f2440;
+  --link: #1d6170;
+  --basalt: #3a3d55;
+  --stone: #fffdf8;
 }
 
 .dark {
   color-scheme: dark;
-  --paper: #0b1b1f;
+  --paper: #171a36;
   --ink: #f3f1ea;
-  --soft: #a7bab8;
-  --line: #24403f;
-  --band: #0a2b31;
+  --soft: #b5b5d6;
+  --line: #3a3c66;
+  --band: #4c3d69;
   --band-ink: #ffffff;
   --link: #7ad9cd;
-  --floor: #9fb0a8;
-  --lane: #869a94;
 }
 
 @theme inline {
@@ -41,10 +37,10 @@
   --color-band: var(--band);
   --color-band-ink: var(--band-ink);
   --color-link: var(--link);
-  --color-sun: #f2b632;
-  --color-coal: #1d1b23;
-  --font-sans: 'Readex Pro Variable', 'Segoe UI', Tahoma, sans-serif;
-  --font-display: 'Rakkas', 'Aref Ruqaa', Georgia, serif;
+  --color-sun: #ffd35c;
+  --color-coal: #1f2440;
+  --font-sans: 'Instrument Sans Variable', 'Segoe UI', sans-serif;
+  --font-display: 'Shantell Sans Variable', 'Comic Sans MS', sans-serif;
 }
 
 @view-transition {
@@ -66,7 +62,10 @@
   }
   h1,
   h2 {
-    @apply font-display leading-[1.02] font-normal;
+    @apply font-display leading-[1.02] font-extrabold;
+    font-variation-settings:
+      'BNCE' 8,
+      'INFM' 40;
   }
   h3 {
     @apply leading-snug font-semibold;
@@ -88,7 +87,7 @@
 }
 
 @utility section-title {
-  @apply text-[clamp(2.3rem,4.6vw,3.8rem)];
+  @apply text-[clamp(2.1rem,4vw,3.3rem)];
 }
 
 @utility inline-link {
@@ -100,90 +99,20 @@
   background: repeating-linear-gradient(90deg, var(--basalt) 0 18px, var(--stone) 18px 36px);
 }
 
-/* A pattern of eight-pointed stars, drawn over a band of colour */
-@utility stars {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Cpath d='M10.5 10.5h51v51h-51z'/%3E%3Cpath d='M36 0l36 36-36 36L0 36z'/%3E%3C/g%3E%3C/svg%3E")
-      center / 72px;
-    opacity: 0.13;
-    mask-image: linear-gradient(115deg, transparent 35%, #000);
-  }
-}
-
-/* The 3D model on the home page */
-#system .controls {
-  visibility: hidden;
-}
-#system[data-ready] canvas {
-  opacity: 1;
-}
-#system[data-ready] .controls {
-  visibility: visible;
-}
-
-/* On small screens a message takes the place of the counters */
-@media (max-width: 1023px) {
-  #system [data-status]:not(:empty) ~ .counts {
-    display: none;
-  }
-}
-@media (max-width: 639px) and (max-height: 700px) {
-  #system .counts {
-    display: none;
-  }
-}
-@media (max-height: 499px) {
-  #system > .sticky {
-    display: none;
-  }
-  #system > :last-child {
-    margin-top: 0;
-    padding-bottom: 3rem;
-  }
-  #system > :last-child > * {
-    height: auto;
-    padding-bottom: 1.5rem;
-  }
-  #system .panel {
-    animation: none;
-  }
+/* A scrap of paper, cut by hand */
+.note {
+  clip-path: polygon(1% 1.5%, 48% 0, 99% 1%, 100% 52%, 98.8% 99%, 40% 100%, 0.6% 98.6%, 0 47%);
+  rotate: -1.2deg;
 }
 
 /* Text that moves with the scroll. Browsers without support simply show it. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .panel {
-      animation: panel linear both;
-      animation-timeline: view();
-    }
     .reveal {
       animation: reveal ease-out both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
-  }
-}
-@keyframes panel {
-  0%,
-  22% {
-    opacity: 0;
-    transform: translateY(3rem);
-  }
-  42%,
-  62% {
-    opacity: 1;
-    transform: none;
-  }
-  80%,
-  100% {
-    opacity: 0;
-    transform: translateY(-3rem);
   }
 }
 @keyframes reveal {
