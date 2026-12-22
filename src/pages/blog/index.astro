@@ -1,0 +1,47 @@
+---
+import PageTitle from '../../components/PageTitle.astro';
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, getTerms, type Post } from '../../lib/posts';
+
+const posts = await getPosts();
+const categories = await getTerms('categories');
+const years = new Map<number, Post[]>();
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  years.set(year, [...(years.get(year) ?? []), post]);
+}
+---
+
+<Base title="Blog" description="Notes by Mustafa Kashoul Melli on backend, React, cloud and AI, from real projects.">
+  <PageTitle slot="band" title="Blog">
+    <p class="mt-5 max-w-[56ch] text-[1.15rem]">
+      What I learn on real projects, from React patterns to Rails, AWS and AI agents.
+    </p>
+    <ul class="mt-8 flex flex-wrap gap-2" aria-label="Browse by category">
+      {categories.map((category) => (
+        <li>
+          <a
+            href={`/categories/${category.slug}/`}
+            class="flex min-h-11 items-center gap-2 rounded-md border border-current px-3.5 text-base font-medium hover:bg-current/10"
+          >
+            {category.name} <span class="opacity-75">{category.posts.length}</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href="/tags/" class="flex min-h-11 items-center px-3 text-base font-medium underline underline-offset-4">
+          All tags
+        </a>
+      </li>
+    </ul>
+  </PageTitle>
+  <div class="shell space-y-14 py-14 sm:py-20">
+    {[...years].map(([year, items]) => (
+      <section class="grid gap-x-10 gap-y-4 lg:grid-cols-[8rem_minmax(0,1fr)]">
+        <h2 class="text-[1.75rem]">{year}</h2>
+        <PostList posts={items} />
+      </section>
+    ))}
+  </div>
+</Base>

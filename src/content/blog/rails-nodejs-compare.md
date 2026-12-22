@@ -1,7 +1,7 @@
 ---
 title: 'Why Ruby on Rails Simplifies Backend Development Compared to Node.js'
 description: 'Exploring my journey with Ruby on Rails and how it streamlines backend web development compared to Node.js.'
-heroImage: '/images/rails-vs-nodejs.png'
+heroImage: '../../assets/covers/rails-vs-nodejs.png'
 categories: ['Backend', 'Web Dev']
 tags: ['RubyOnRails', 'Nodejs', 'BackendDevelopment', 'Webdev']
 pubDate: '2025-05-21T00:00:00.000Z'

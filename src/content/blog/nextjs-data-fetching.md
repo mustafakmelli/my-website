@@ -1,13 +1,11 @@
 ---
 title: 'Next.js Fetching Strategies'
 description: 'Delve into the efficient data-fetching strategies in Next.js that can enhance performance and user experience. Learn about parallel and sequential data fetching, preloading data, and how to implement these techniques with practical examples.'
-heroImage: '/images/nextjs-datafetching.webp'
+heroImage: '../../assets/covers/nextjs-datafetching.webp'
 categories: ['Frontend']
 tags: ['Webdev', 'React', 'Next.js', 'Data Fetching', 'Frontend']
 pubDate: '2024-06-07T15:46:22.382Z'
 ---
-
-# Next.js Fetching Strategies
 
 Data fetching is essential in any Next.js project. When you start a new Next.js project, you should consider how to implement your data-fetching logic. Should you fetch data from the server or the client side?
 

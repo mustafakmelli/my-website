@@ -2,7 +2,7 @@
 title: 'Pipelining and composition'
 description: 'Delve into the foundational principles of functional programming, examining the integral roles of pipelining and composition in crafting efficient and readable code.'
 pubDate: '2023-10-25T05:27:49.923Z'
-heroImage: '/images/8pezq0q11awpr62ll023.jpg'
+heroImage: '../../assets/covers/8pezq0q11awpr62ll023.jpg'
 categories: ['Functional Programming']
 tags: ['Pipelining', 'Composition', 'Functional Paradigm', 'Code Efficiency']
 ---

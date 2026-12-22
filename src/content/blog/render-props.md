@@ -2,7 +2,7 @@
 title: 'Render props pattern'
 description: 'Dive deep into the Render Props design pattern in React and understand its significance in component composition and reusability.'
 pubDate: '2023-10-25T21:29:28.431Z'
-heroImage: '/images/renderprops.png'
+heroImage: '../../assets/covers/renderprops.png'
 categories: ['Design Patterns']
 tags: ['Render Props', 'ReactJS', 'Component Composition', 'Reusability']
 ---

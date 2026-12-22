@@ -2,7 +2,7 @@
 title: 'Storybook Component Story Format 3: A Side-By-Side Comparison'
 description: 'Uncover the nuances of Storybook Component Story Format (CSF) 3. Dive deep into its features, benefits, and contrasts with its predecessors.'
 pubDate: '2023-10-25T05:38:10.606Z'
-heroImage: '/images/storybook.png'
+heroImage: '../../assets/covers/storybook.png'
 categories: ['Documentation']
 tags: ['Storybook', 'Component Design', 'UI Development', 'CSF 3']
 ---

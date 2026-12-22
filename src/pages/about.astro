@@ -1,37 +1,94 @@
 ---
-import Base from '@layouts/Base.astro';
-import Page from '@layouts/Page.astro';
+import PageTitle from '../components/PageTitle.astro';
+import { certifications, experience, volunteering } from '../data/resume';
+import Base from '../layouts/Base.astro';
 ---
 
-<Base meta_title="About">
-  <Page title="About Mustafa">
-    <p>
-      I am Mustafa Kashoul Melli, a Software Engineer currently working at Seek. I focus on building modern web
-      applications that are fast, scalable, and easy to use.
+<Base
+  title="About"
+  type="profile"
+  description="Experience, certifications and education of Mustafa Kashoul Melli, a full-stack software engineer in Kuala Lumpur."
+>
+  <PageTitle slot="band" title="I like turning complicated requirements into software that feels simple">
+    <p class="mt-6 max-w-[60ch] text-[1.15rem]">
+      I started in frontend, moved through image processing and microservices, and now spend most of my time on Rails
+      services, AWS and AI agents at SEEK. I care about strong fundamentals, clear communication and code the next
+      person can maintain.
     </p>
+  </PageTitle>
 
-    <p>
-      My core stack includes JavaScript, TypeScript, React, Next.js, and frontend architecture patterns that support
-      long-term product growth. I enjoy turning complex requirements into clean, maintainable solutions and delivering
-      experiences that feel simple for end users.
-    </p>
+  <div class="shell grid gap-x-16 gap-y-16 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <section>
+      <h2 class="section-title">Experience</h2>
+      <ol class="mt-8">
+        {experience.map((job) => (
+          <li class="border-line border-t py-8">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h3 class="text-[1.4rem]">
+                {job.role}, {job.company}
+              </h3>
+              <p class="font-medium">{job.dates}</p>
+            </div>
+            <p class="text-soft">{job.place}</p>
+            <ul class="marker:text-soft mt-4 max-w-[68ch] list-disc space-y-2 pl-5">
+              {job.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <p class="text-soft mt-4 max-w-[72ch] text-[15px]">Tools: {job.tools}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-    <h4>How I Work</h4>
-    <p>
-      I care about strong engineering fundamentals, clear communication, and continuous improvement. My goal is to ship
-      reliable features while keeping code quality high through thoughtful design, testing, and collaboration.
-    </p>
-
-    <h4>What I Share Here</h4>
-    <p>
-      This blog is where I document lessons from real projects, explore software design ideas, and write about practical
-      frontend development topics that help teams build better products.
-    </p>
-
-    <h4>Let's Connect!</h4>
-    <p>
-      I am always open to collaborations, interesting product challenges, and conversations about web engineering. If
-      you would like to connect, feel free to reach out through my social links.
-    </p>
-  </Page>
+    <div class="grid content-start gap-12 sm:grid-cols-2 lg:grid-cols-1">
+      <section>
+        <h2 class="text-[1.4rem]">Certifications</h2>
+        <ul class="mt-4 space-y-4">
+          {certifications.map((item) => (
+            <li>
+              <p class="font-semibold">{item.name}</p>
+              <p class="text-soft text-[15px]">{item.dates}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 class="text-[1.4rem]">Education</h2>
+        <p class="mt-4 font-semibold">Bachelor in Software Engineering</p>
+        <p>Damascus University</p>
+        <p class="text-soft text-[15px]">Mar 2018 to Jul 2024. Rank 1 in Damascus universities.</p>
+      </section>
+      <section>
+        <h2 class="text-[1.4rem]">Side projects</h2>
+        <p class="mt-4">
+          <a class="inline-link font-semibold" href="https://github.com/mustafakmelli/nymor">
+            Nymor
+          </a>
+          , an open-source tool that syncs AI instructions across coding agents.
+        </p>
+        <p class="mt-3">
+          A marketplace backend in Ruby on Rails, covering data modelling, authentication and deployment.
+        </p>
+      </section>
+      <section>
+        <h2 class="text-[1.4rem]">Volunteering</h2>
+        <ul class="mt-4 space-y-4">
+          {volunteering.map((item) => (
+            <li>
+              <p class="font-semibold">{item.role}</p>
+              <p class="text-soft text-[15px]">
+                {item.year}. {item.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 class="text-[1.4rem]">Languages</h2>
+        <p class="mt-4">Arabic, native</p>
+        <p>English, advanced (C1)</p>
+      </section>
+    </div>
+  </div>
 </Base>

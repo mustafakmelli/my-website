@@ -1,7 +1,7 @@
 ---
 title: 'Atomic Design with React'
 description: 'Explore the synergy between Atomic Design and React in this comprehensive guide. Learn how to structure and scale your web applications efficiently, ensuring a maintainable and consistent codebase. This post is perfect for advanced React developers looking to adopt Atomic Design principles in their projects.'
-heroImage: '/images/atomic-design.png'
+heroImage: '../../assets/covers/atomic-design.png'
 categories: ['Frontend']
 tags: ['Webdev', 'React', 'Atomic Design', 'Frontend']
 pubDate: '2024-01-20T17:24:08.129Z'
@@ -36,7 +36,6 @@ Templates are not about actual instances but more about the underlying content s
 #### Pages
 
 Finally, pages are where everything comes to life. This is where actual content is applied to templates and where we test the design's effectiveness. Pages are what the users ultimately interact with.
-
 
 ### Atomic Design in React
 

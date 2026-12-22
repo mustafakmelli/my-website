@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  widths: number[];
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+}
+const { post, widths, sizes, eager = false, class: className } = Astro.props;
+const image = post.data.heroImage;
+const shared = {
+  loading: eager ? ('eager' as const) : ('lazy' as const),
+  class: `aspect-video w-full rounded-md object-cover ${className ?? ''}`,
+};
+---
+
+{image &&
+  (typeof image === 'string' ? (
+    <img src={image} alt="" width="1280" height="720" decoding="async" {...shared} />
+  ) : (
+    <Image src={image} alt="" widths={widths} sizes={sizes} {...shared} />
+  ))}

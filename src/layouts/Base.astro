@@ -1,85 +1,67 @@
 ---
-import Header from '@components/Header.astro';
-import Hero from '@components/Hero.astro';
-import FeaturedVideos from '@components/FeaturedVideos.astro';
-import Footer from '@components/Footer.astro';
-import config from '@config/config.json';
-import { createOgImage } from '@utils/createOgImage';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { site } from '../data/site';
+import '../styles/global.css';
 
-import '@styles/global.css';
-
-import { ViewTransitions } from 'astro:transitions';
-
-export interface Props {
+interface Props {
   title?: string;
-  meta_title?: string;
   description?: string;
+  /** Path or URL of the picture shown when the page is shared. */
   image?: string;
+  type?: 'website' | 'article' | 'profile';
   noindex?: boolean;
-  canonical?: string;
-  blogpost?: boolean;
 }
 
-const { title, meta_title, description, noindex, blogpost } = Astro.props;
-
-const ogImage = createOgImage({
-  title: meta_title ? meta_title : title ? title : config.site.title,
-  meta: [config.site.title, config.site.base_url].join(' · '),
-});
+const { title, description = site.description, image = '/og.png', type = 'website', noindex } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = new URL(image, Astro.site);
 ---
 
 <!doctype html>
-<html lang={config.site.lang}>
+<html lang={site.lang}>
   <head>
-    <!-- favicon -->
-    <link rel="shortcut icon" href={config.site.favicon} />
-    <!-- theme meta -->
-    <meta name="theme-name" content="bookworm-light-astro" />
-    <meta name="msapplication-TileColor" content="#000000" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
-    <meta name="generator" content={Astro.generator} />
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <!-- responsive meta -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-
-    <title>{meta_title ? meta_title : title ? title : config.site.title}</title>
-    <meta name="title" content={meta_title ? meta_title : title ? title : config.site.title} />
-    <link rel="canonical" href={`${config.site.base_url}/${Astro.url.pathname.replace('/', '')}`} item-prop="url" />
-    {noindex && <meta name="robots" content="noindex,nofollow" />}
-    <meta name="description" content={description ? description : config.metadata.meta_description} />
-    <!-- author from config.json -->
-    <meta name="author" content={config.metadata.meta_author} />
-    <!-- og-title -->
-    <meta property="og:title" content={meta_title ? meta_title : title ? title : config.site.title} />
-    <!-- og-description -->
-    <meta property="og:description" content={description ? description : config.metadata.meta_description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={`${config.site.base_url}/${Astro.url.pathname.replace('/', '')}`} />
-
-    <!-- twitter-title -->
-    <meta name="twitter:title" content={meta_title ? meta_title : title ? title : config.site.title} />
-    <!-- twitter-description -->
-    <meta name="twitter:description" content={description ? description : config.metadata.meta_description} />
-    <!-- og-image -->
-    <meta property="og:image" content={ogImage} />
-    <!-- twitter-image -->
-    <meta name="twitter:image" content={ogImage} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name}'s blog`} href="/rss.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <script is:inline src="/registerSW.js"></script>
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <ViewTransitions />
+    <script is:inline>
+      // Runs before the first paint, so the page never flashes in the wrong theme.
+      {
+        const saved = localStorage.getItem('theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      }
+    </script>
   </head>
-  <body class="bg-white dark:bg-zinc-900/95">
-    <Header />
-    {!blogpost && <Hero />}
-    <main class="mx-auto max-w-screen-lg px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+  <body>
+    <a
+      href="#main"
+      class="bg-coal sr-only z-10 px-4 py-3 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+    >
+      Skip to content
+    </a>
+    <div class="bg-band text-band-ink">
+      <Header />
+      <slot name="band" />
+    </div>
+    <main id="main">
       <slot />
     </main>
     <Footer />
-    <script>
-      // This is a hack to get vite-plugin-pwa to generate a sw.js file.
-      // Do not remove this script tag.
-    </script>
   </body>
 </html>

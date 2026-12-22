@@ -1,32 +1,13 @@
 ---
-import Base from '@layouts/Base.astro';
-import CategoryIcon from '@icons/CategoryIcon.astro';
-import { getTaxonomy } from '@utils/getAllTags';
+import PageTitle from '../../components/PageTitle.astro';
+import TermList from '../../components/TermList.astro';
+import Base from '../../layouts/Base.astro';
+import { getTerms } from '../../lib/posts';
 
-const allCategories = await getTaxonomy('blog', 'categories');
-const categories = [...new Set(allCategories.map((category) => category.name))].map((name) => {
-  return allCategories.find((category) => category.name === name)!;
-});
+const terms = await getTerms('categories');
 ---
 
-<Base>
-  <section class="grid grid-cols-1">
-    <h1 class="mb-8 text-2xl font-bold md:text-3xl">Categories:</h1>
-    <ul class="flex flex-wrap gap-3 text-zinc-500 dark:text-zinc-400">
-      {
-        categories.map((category) => (
-          <li class="mr-4 flex items-center justify-between">
-            <CategoryIcon />
-            <a
-              class="text-lg capitalize text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
-              href={`/categories/${category.slug}`}
-              title={`View posts with the tag: ${category.name}`}
-            >
-              {category.name}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+<Base title="Categories" description="Browse Mustafa Kashoul Melli's posts by category.">
+  <PageTitle slot="band" title="Categories" />
+  <TermList terms={terms} base="/categories/" />
 </Base>

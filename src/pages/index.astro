@@ -1,15 +1,143 @@
 ---
-import { getCollection } from "astro:content";
-import HomePagination from "@components/HomePagination.astro";
-import Base from "@layouts/Base.astro";
-import Posts from "@layouts/Posts.astro";
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import NymorDemo from '../components/NymorDemo.astro';
+import PostList from '../components/PostList.astro';
+import { stack, work } from '../data/resume';
+import { site, social } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/posts';
 
-const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const posts = (await getPosts()).slice(0, 4);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: 'Software Engineer',
+  worksFor: { '@type': 'Organization', name: 'SEEK' },
+  url: Astro.site,
+  sameAs: social.map((item) => item.url),
+};
 ---
 
-<Base>
-  <Posts posts={posts} />
-  <HomePagination />
+<Base type="profile">
+  <div
+    slot="band"
+    class="md:shell grid items-end gap-x-12 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:min-h-[36rem]"
+  >
+    <div class="px-5 pt-8 pb-12 sm:px-[5vw] md:self-center md:px-0 md:py-16">
+      <h1 class="text-band-title text-[clamp(2.3rem,5.2vw,4.1rem)]">
+        Mustafa Kashoul Melli builds backend systems and AI agents
+      </h1>
+      <p class="mt-6 max-w-[46ch] text-[1.15rem]">
+        I'm a full-stack software engineer at SEEK in Kuala Lumpur, with more than five years across Ruby on Rails,
+        Node.js, TypeScript and AWS, and the React and React Native apps on top.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href="#work"
+          class="bg-coal dark:bg-sun dark:text-coal flex min-h-12 items-center rounded-md px-6 font-semibold text-white hover:opacity-85"
+        >
+          See my work
+        </a>
+        <a
+          href="/about/"
+          class="flex min-h-12 items-center rounded-md border border-current px-6 font-semibold hover:bg-current/10"
+        >
+          Read my resume
+        </a>
+      </div>
+    </div>
+    <Image
+      src={portrait}
+      alt="Portrait of Mustafa, smiling, in round glasses and a black T-shirt"
+      widths={[400, 692]}
+      sizes="(min-width: 768px) 40vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="aspect-square h-full w-full object-cover object-top md:aspect-[4/5] lg:max-h-[38rem]"
+    />
+  </div>
+
+  <section id="work" class="shell py-16 sm:py-24">
+    <h2 class="section-title">Recent work</h2>
+    <div class="mt-10 grid items-center gap-x-16 gap-y-8 md:grid-cols-2">
+      <div>
+        <h3 class="text-[1.6rem] sm:text-[2rem]">AI workflows that cut manual support by 70%</h3>
+        <p class="text-soft mt-4 max-w-[52ch]">
+          At SEEK, I built AI-powered workflows that triage partner integration inquiries and respond to them, so the
+          team spends far less time on repetitive answers.
+        </p>
+      </div>
+      <dl class="grid gap-4" aria-label="Manual support effort before and after">
+        <div>
+          <dt>Manual effort before</dt>
+          <dd class="bg-line mt-1 flex h-14 items-center rounded-md px-4 text-xl font-bold">100%</dd>
+        </div>
+        <div>
+          <dt>With the workflows</dt>
+          <dd class="bg-sun text-coal mt-1 flex h-14 w-[30%] items-center rounded-md px-4 text-xl font-bold">30%</dd>
+        </div>
+      </dl>
+    </div>
+    <ul class="mt-16 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      {work.map((item) => (
+        <li class="border-ink border-t-2 pt-4">
+          <h3 class="text-[1.25rem]">{item.title}</h3>
+          <p class="mt-1 font-medium">{item.where}</p>
+          <p class="text-soft mt-3 text-base">{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="bg-coal text-white dark:bg-[#0c0b09]">
+    <div class="shell grid items-center gap-x-16 gap-y-10 py-16 sm:py-24 lg:grid-cols-2">
+      <div>
+        <h2 class="text-[clamp(2.1rem,4.6vw,3.4rem)]">Nymor: write a rule once, teach every coding agent</h2>
+        <p class="mt-5 max-w-[52ch] text-[#d8d4c6]">
+          Claude, Cursor and Copilot each read their rules from a different file, so the copies drift apart. Nymor is my
+          open-source tool that keeps them in sync from one source. It imports the rules you already have, checks them
+          for problems and works with MCP.
+        </p>
+        <p class="mt-7 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+          <a class="text-sun underline underline-offset-4" href="https://github.com/mustafakmelli/nymor">
+            Nymor on GitHub
+          </a>
+          <a class="text-sun underline underline-offset-4" href="https://www.npmjs.com/package/nymor">
+            Nymor on npm
+          </a>
+        </p>
+      </div>
+      <NymorDemo />
+    </div>
+  </section>
+
+  <section class="shell py-16 sm:py-24">
+    <h2 class="section-title">What I work with</h2>
+    <dl class="divide-line border-line mt-10 divide-y border-y">
+      {stack.map((group) => (
+        <div class="grid gap-x-10 gap-y-1 py-5 md:grid-cols-[12rem_minmax(0,1fr)]">
+          <dt class="text-[1.25rem] font-bold [font-stretch:110%]">{group.area}</dt>
+          <dd>
+            <p class="text-[1.15rem]">{group.main.join(', ')}</p>
+            {group.familiar.length > 0 && (
+              <p class="text-soft mt-1 text-base">Also familiar with {group.familiar.join(', ')}</p>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="shell pb-16 sm:pb-24">
+    <div class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+      <h2 class="section-title">From the blog</h2>
+      <a href="/blog/" class="inline-link font-semibold">
+        All posts
+      </a>
+    </div>
+    <PostList posts={posts} />
+  </section>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
 </Base>
