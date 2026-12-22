@@ -19,6 +19,27 @@ const listOf = (tools: string[]) => new Intl.ListFormat('en', { type: 'conjuncti
         <path class="hidden group-data-paused:block" d="M8 5l11 7-11 7z"></path>
       </svg>
     </button>
+    <button
+      type="button"
+      data-action="sound"
+      aria-label="Turn the sound on"
+      class="group absolute right-[4.6rem] bottom-5 z-10 grid size-11 place-items-center rounded-full bg-[#1f2440] text-white"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="size-5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"></path>
+        <path class="hidden group-data-on:block" d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"></path>
+        <path class="group-data-on:hidden" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+      </svg>
+    </button>
   </div>
   <div class="pointer-events-none absolute inset-0 text-[#1f2440]">
     <div class="shell h-svh pt-24 lg:pt-[17vh] dark:text-white">

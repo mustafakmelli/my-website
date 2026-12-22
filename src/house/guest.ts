@@ -81,7 +81,9 @@ export const guest = (
   look: number,
   game: Backgammon,
   dice: readonly number[],
-  playing: Playing
+  playing: Playing,
+  /** Goes from 1 to 0 while the dice roll. */
+  tumble: number
 ) => {
   cat(pen, colors, time + 1, look, [0.95, 0.85, DEEP - 1.95]);
   const legs = facing(MIDDLE + DEPTH);
@@ -132,10 +134,12 @@ export const guest = (
     const out = game.off[side] - (flying && flying.to === OFF && flying.side === side ? 1 : 0);
     for (let i = 0; i < out; i++) checker(pen, colors, place(OFF, i, side), side, -0.02);
   }
-  dice.forEach((value, i) => {
-    const [u, v] = [0.36 + i * 0.17, i ? 0.03 : -0.03];
+  dice.forEach((result, i) => {
+    const value = tumble ? ((result + Math.floor(tumble * 9) + i) % 6) + 1 : result;
+    const lift = Math.abs(Math.sin(tumble * 7 + i)) * tumble * 0.3;
+    const [u, v] = [0.36 + i * 0.17 + tumble * (0.3 + i * 0.1), (i ? 0.03 : -0.03) + tumble * 0.35];
     const size = 0.055;
-    const corner = (x: number, z: number, y: number): Point => [u + x * size, TOP + y, MIDDLE + v + z * size];
+    const corner = (x: number, z: number, y: number): Point => [u + x * size, TOP + y + lift, MIDDLE + v + z * size];
     pen.shape([corner(-1, 1, 0.01), corner(1, 1, 0.01), corner(1, 1, 0.11), corner(-1, 1, 0.11)], colors.lime, 0.7);
     pen.shape(
       [corner(-1, -1, 0.11), corner(1, -1, 0.11), corner(1, 1, 0.11), corner(-1, 1, 0.11)],
@@ -143,7 +147,7 @@ export const guest = (
       0.7
     );
     for (const [x, z] of pips[value])
-      pen.wash(board(ring(u + x * 0.028, v + z * 0.028, 0.011, 6), 0.111), colors.ink, 0);
+      pen.wash(board(ring(u + x * 0.028, v + z * 0.028, 0.011, 6), 0.111 + lift), colors.ink, 0);
   });
   if (!playing) return;
   const { from, to, side } = playing.move;

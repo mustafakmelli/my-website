@@ -399,7 +399,7 @@ export const courtyard = (pen: Pen, colors: Palette, time: number, look: number,
   if (glow && colors === night) {
     const reach = glow.scale * 4.5;
     const light = context.createRadialGradient(glow.x, glow.y, 0, glow.x, glow.y, reach);
-    light.addColorStop(0, 'rgb(255 205 100 / 0.6)');
+    light.addColorStop(0, `rgb(255 205 100 / ${0.52 + 0.06 * Math.sin(time * 5) + 0.04 * Math.sin(time * 13)})`);
     light.addColorStop(1, 'rgb(255 205 100 / 0)');
     context.fillStyle = light;
     context.fillRect(glow.x - reach, glow.y - reach, reach * 2, reach * 2);

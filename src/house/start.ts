@@ -1,4 +1,5 @@
 import { courtyard } from './courtyard';
+import { Effects, sunlight } from './effects';
 import { Flock } from './flock';
 import { Backgammon, type Move } from './game';
 import { guest } from './guest';
@@ -8,9 +9,10 @@ import { type Camera, Pen, type Point } from './pen';
 import { drift, type Petal, POOL, surface } from './pool';
 import { pigeons, roof } from './roof';
 import { day, night } from './shapes';
+import { moodAt, Sound } from './sound';
 import { street } from './street';
 import { glide, walk } from './walk';
-import { Water } from './water';
+import { insidePool, Water } from './water';
 import { type Cloth, workshop } from './workshop';
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -69,6 +71,20 @@ export const openHouse = (root: HTMLElement) => {
   let weaving = false;
   let marks = 0;
 
+  let tumble = 0;
+  const effects = new Effects();
+  let sound: Sound | undefined;
+  /** Plays something now, if the visitor has turned the sound on. */
+  const hear = (play: (sound: Sound, now: number) => void) => {
+    if (sound && speaker?.state === 'running') play(sound, sound.context.currentTime + 0.01);
+  };
+  let speaker: AudioContext | undefined;
+
+  const doorsAt = (page: number) => ({
+    street: ease(0, 0.6, page),
+    pantry: ease(3.35, 4, page) * (1 - ease(4.9, 5.4, page)),
+    workshop: ease(6, 6.65, page) * (1 - ease(7.5, 8, page)),
+  });
   const pageNow = () => Math.min(Math.max(-root.getBoundingClientRect().top / innerHeight, 0), pages[pages.length - 1]);
   const camera = (page: number): Camera => {
     const along = (pick: (stop: (typeof walk)[number]) => number) => glide(pages, walk.map(pick), rests, page);
@@ -90,7 +106,8 @@ export const openHouse = (root: HTMLElement) => {
     const now = camera(page);
     drawing.camera = front.camera = live.camera = now;
     drawing.ink = front.ink = live.ink = colors.ink;
-    const open = ease(0, 0.6, page);
+    const doors = doorsAt(page);
+    const open = doors.street;
     const [, eye, z] = now.at;
     const outside = z > 0.15;
     const wanted = playing ? Math.floor(time * 6) : 0;
@@ -107,6 +124,7 @@ export const openHouse = (root: HTMLElement) => {
       marks,
       loom.finished,
       woven,
+      Math.floor(tumble * 14),
     ].join();
     if (wanted !== sheet || key !== drawnAt) {
       sheet = wanted;
@@ -120,13 +138,10 @@ export const openHouse = (root: HTMLElement) => {
       if (eye > 3.2) roof(drawing, colors, time, look, ease(3.4, 8.5, eye));
       if (open > 0.01)
         courtyard(drawing, colors, time, look, {
-          doors: {
-            pantry: ease(3.35, 4, page) * (1 - ease(4.9, 5.4, page)),
-            workshop: ease(6, 6.65, page) * (1 - ease(7.5, 8, page)),
-          },
+          doors,
           guest: () => {
             const move = moves[0];
-            guest(drawing, colors, time, look, shown, dice, move && { move, part: ease(0, 1, moving) });
+            guest(drawing, colors, time, look, shown, dice, move && { move, part: ease(0, 1, moving) }, tumble);
           },
           workshop: () => {
             if (page > 5.95 && page < 8.1) workshop(drawing, colors, time, look, loom, cloth, woven);
@@ -135,6 +150,7 @@ export const openHouse = (root: HTMLElement) => {
             if (page > 3.3 && page < 5.5) pantry(drawing, colors, time, look, chosen, ease(0, 1, out));
           },
         });
+      if (page < 6.6 && open > 0.01 && (page < 4 || page > 4.8)) sunlight(drawing, colors, time);
       outdoors.clearRect(0, 0, wide, high);
       if (outside) street(front, colors, open);
     }
@@ -152,6 +168,7 @@ export const openHouse = (root: HTMLElement) => {
       pigeons(live, colors, flock);
       screen.restore();
     }
+    if (open > 0.01) effects.draw(live, colors);
     if (outside) screen.drawImage(outdoors.canvas, 0, 0);
   };
 
@@ -162,6 +179,8 @@ export const openHouse = (root: HTMLElement) => {
     if (moves.length) shown.play(moves[0]);
   };
 
+  let ajar = doorsAt(pageNow());
+  let loud = false;
   const loop = (now: number) => {
     const seconds = Math.min((now - last) / 1000, 0.1);
     last = now;
@@ -175,23 +194,39 @@ export const openHouse = (root: HTMLElement) => {
     drift(petals, water, seconds);
     if (pageNow() > 7.5) flock.step(seconds);
     if (chosen >= 0) out = Math.min(1, out + seconds * 2.2);
+    const page = pageNow();
+    if (page > 0.3 && page < 6.8 && Math.abs(page - 4.4) > 0.6)
+      effects.drift(seconds, document.documentElement.classList.contains('dark'));
+    effects.step(seconds);
+    const doors = doorsAt(page);
+    if ((['street', 'pantry', 'workshop'] as const).some((name) => doors[name] > 0.06 && ajar[name] <= 0.06))
+      hear((sound, now) => sound.creak(now));
+    ajar = doors;
+    hear((sound, now) => sound.advance(now, moodAt(page)));
+    tumble = Math.max(0, tumble - seconds / 0.6);
     if (weaving) {
+      const row = Math.floor(woven);
       woven = Math.min(ROWS, woven + seconds * 6);
+      if (Math.floor(woven) > row) hear((sound, now) => sound.weave(now));
       if (woven === ROWS) finish();
     }
-    if (moves.length) {
+    if (moves.length && !tumble) {
       moving += seconds * 1.9;
       if (moving >= 1) {
         moving = 0;
         land();
+        hear((sound, now) => sound.checker(now));
       }
     }
     draw();
     frame = requestAnimationFrame(loop);
   };
-  /** Runs only while it can be seen, to save battery. */
+  /** Runs only while it can be seen, to save battery. The sound stops with the picture. */
   const update = () => {
     cancelAnimationFrame(frame);
+    const awake = playing && visible && !document.hidden && loud;
+    if (awake) speaker?.resume();
+    else speaker?.suspend();
     if (playing && visible && !document.hidden) {
       last = performance.now();
       frame = requestAnimationFrame(loop);
@@ -216,6 +251,7 @@ export const openHouse = (root: HTMLElement) => {
   addEventListener('scroll', () => !playing && visible && draw(), { passive: true });
 
   let from: Point | undefined;
+  let rippled = 0;
   const stir = (event: PointerEvent, force: number) => {
     const edge = canvas.getBoundingClientRect();
     const ratio = wide / edge.width;
@@ -228,6 +264,14 @@ export const openHouse = (root: HTMLElement) => {
     const steps = Math.min(8, Math.ceil(Math.hypot(u - oldU, v - oldV) / 0.06)) || 1;
     for (let i = 1; i <= steps; i++) water.touch(mix(oldU, u, i / steps), mix(oldV, v, i / steps), force, 0.1);
     from = spot;
+    const inside = insidePool(u, v);
+    if (inside && force === 1) {
+      if (!calm) effects.splash([spot[0], POOL.level + 0.05, spot[2]], 1);
+      hear((sound, now) => sound.splash(now, 1));
+    } else if (inside && time - rippled > 0.22) {
+      rippled = time;
+      hear((sound, now) => sound.splash(now, 0.25));
+    }
   };
   root.addEventListener('pointermove', (event) => stir(event, 0.16));
   root.addEventListener('pointerdown', (event) => {
@@ -245,8 +289,29 @@ export const openHouse = (root: HTMLElement) => {
   pause.toggleAttribute('data-paused', !playing);
   if (!playing) pause.setAttribute('aria-label', 'Play the animation');
 
+  const soundButton = root.querySelector<HTMLButtonElement>('[data-action=sound]')!;
+  const setSound = (on: boolean) => {
+    loud = on;
+    if (on && !speaker) {
+      // Browsers allow sound only after a click, so nothing is prepared before one.
+      speaker = new AudioContext();
+      sound = new Sound(speaker);
+    }
+    soundButton.toggleAttribute('data-on', on);
+    soundButton.setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on');
+    if (on && !playing) pause.click();
+    else update();
+  };
+  soundButton.addEventListener('click', () => {
+    quiet = loud;
+    setSound(!loud);
+  });
+  /** The visitor turned the sound off, so opening the door does not turn it on again. */
+  let quiet = false;
+
   const enter = root.querySelector<HTMLButtonElement>('[data-action=enter]')!;
   enter.addEventListener('click', () => {
+    if (!quiet && !calm) setSound(true);
     scrollTo({ top: root.offsetTop + innerHeight * 2, behavior: calm ? 'auto' : 'smooth' });
   });
 
@@ -259,6 +324,7 @@ export const openHouse = (root: HTMLElement) => {
 
   const choose = (index: number) => {
     chosen = index;
+    hear((sound, now) => sound.jar(now));
     out = playing ? 0 : 1;
     const shelf = ['bottom', 'second', 'third', 'top'][Math.floor(index / 6)];
     say('find', `Found the ${jars[index].name}: ${shelf} shelf, jar ${(index % 6) + 1}.`);
@@ -275,7 +341,9 @@ export const openHouse = (root: HTMLElement) => {
     const { dice: rolled, played, seen, side, won } = game.roll();
     dice = rolled;
     const who = side === 1 ? 'White' : 'Green';
+    hear((sound, now) => sound.dice(now));
     if (playing) {
+      tumble = 1;
       moves = [...played];
       moving = 0;
       if (moves.length) shown.play(moves[0]);
@@ -320,6 +388,8 @@ export const openHouse = (root: HTMLElement) => {
       showCard(wrong);
     } else {
       say('weave', `All ${ROWS} rows match the order. It now hangs on the loom.`);
+      if (!calm) effects.threads(2.2, [-3.95, 2, -15.6]);
+      hear((sound, now) => sound.finished(now));
       loom.finished++;
       weaveButton.textContent = 'Next';
       waiting = true;
@@ -358,6 +428,8 @@ export const openHouse = (root: HTMLElement) => {
 
   press('clap', () => {
     flock.scare();
+    if (!calm) effects.feathers(flock.birds.filter((_, i) => i % 2 === 0).map((bird) => bird.at));
+    hear((sound, now) => sound.clap(now));
     if (!playing) for (let i = 0; i < 20; i++) flock.step(0.05);
     say('clap', 'They scatter, and then they find each other.');
   });
